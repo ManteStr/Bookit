@@ -1,0 +1,19 @@
+<svg width="499" height="142" viewBox="0 0 499 142" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_87_66)">
+<rect x="441" width="58" height="142" fill="#F7F8FA"/>
+<rect x="230" width="59" height="142" fill="#F7F8FA"/>
+<rect x="168" width="59" height="142" fill="#F7F8FA"/>
+<rect width="59" height="93" fill="#F7F8FA"/>
+<circle cx="418" cy="37" r="15" fill="#F7F8FA"/>
+<circle cx="418" cy="108" r="15" fill="#F7F8FA"/>
+<ellipse cx="311.5" cy="37" rx="15.5" ry="15" fill="#F7F8FA"/>
+<ellipse cx="311.5" cy="108" rx="15.5" ry="15" fill="#F7F8FA"/>
+<circle cx="145" cy="37" r="15" fill="#F7F8FA"/>
+<circle cx="145" cy="108" r="15" fill="#F7F8FA"/>
+</g>
+<defs>
+<clipPath id="clip0_87_66">
+<rect width="499" height="142" fill="white"/>
+</clipPath>
+</defs>
+</svg>

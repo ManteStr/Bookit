@@ -1,0 +1,24 @@
+<svg width="276" height="268" viewBox="0 0 276 268" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_86_42)">
+<circle cx="137.5" cy="137.5" r="104.5" fill="#F7F8FA"/>
+<circle cx="88" cy="25" r="13" fill="#F7F8FA"/>
+<circle cx="188" cy="255" r="13" fill="#F7F8FA"/>
+<circle cx="88" cy="255" r="13" fill="#F7F8FA"/>
+<circle cx="188" cy="25" r="13" fill="#F7F8FA"/>
+<circle cx="255" cy="88" r="13" fill="#F7F8FA"/>
+<circle cx="20" cy="88" r="13" fill="#F7F8FA"/>
+<circle cx="20" cy="184" r="13" fill="#F7F8FA"/>
+<circle cx="255" cy="184" r="13" fill="#F7F8FA"/>
+<circle cx="138" cy="138" r="63" fill="#3D2B1F"/>
+<circle cx="138" cy="138" r="63" fill="#3D2B1F"/>
+<line x1="135.5" y1="276" x2="135.5" y2="-1.09278e-07" stroke-width="5" stroke="#3D2B1F"/>
+<line y1="135.5" x2="276" y2="135.5" stroke-width="5" stroke="#3D2B1F"/>
+<line x1="38.6512" y1="233.812" x2="233.813" y2="38.6508" stroke-width="5" stroke="#3D2B1F"/>
+<line x1="42.1867" y1="38.6502" x2="237.348" y2="233.812" stroke-width="5" stroke="#3D2B1F"/>
+</g>
+<defs>
+<clipPath id="clip0_86_42">
+<rect width="276" height="268" fill="white"/>
+</clipPath>
+</defs>
+</svg>
