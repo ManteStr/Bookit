@@ -65,7 +65,7 @@ ALTER TABLE `vartotojai`
 --    busena: 'nepatvirtinta' -> 'rezervuota' (paspaudus nuorodą laiške)
 --            arba 'atsaukta'
 --    * nepatvirtinta rezervacija laiko laiką iki galioja_iki
---      (sukūrimo momentas + 5 min.)
+--      (sukūrimo momentas + 5 val.)
 -- ---------------------------------------------------------------------
 ALTER TABLE `rezervacijos`
   MODIFY `busena` VARCHAR(30) NOT NULL DEFAULT 'nepatvirtinta';

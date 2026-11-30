@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Grąžina viską vienu atsakymu (kambarių nedaug), o filtruoja jau naršyklė:
  *   bibliotekos: [ { id, pavadinimas, adresas, aukstas, zemelapis } ]
  *   kambariai:   [ { id, bibliotekos_id, pavadinimas, nr, aukstas, talpa, stalu_sk,
- *                    kedziu_sk, nuotrauka, iranga: [ { id, pavadinimas, kiekis } ] } ]
+ *                    kedziu_sk, nuotrauka, etikete_puse, iranga: [ { id, pavadinimas, kiekis } ] } ]
  *   iranga:      [ { id, pavadinimas } ]   (filtro pasirinkimams)
  *
  * Rodomi tik kambariai, kurių busena = 'aktyvus'.
@@ -50,7 +50,7 @@ function route_rooms_list(): never
 
     $rooms = [];
     $stmt = $pdo->prepare(
-        'SELECT kambario_id, bibliotekos_id, pavadinimas, kambario_nr, aukstas, talpa, stalu_sk, kedziu_sk, nuotraukos_url
+        'SELECT kambario_id, bibliotekos_id, pavadinimas, kambario_nr, aukstas, talpa, stalu_sk, kedziu_sk, nuotraukos_url, etikete_puse
            FROM kambariai
           WHERE busena = ?
           ORDER BY bibliotekos_id, kambario_id'
@@ -69,6 +69,7 @@ function route_rooms_list(): never
             'stalu_sk'       => (int) $row['stalu_sk'],
             'kedziu_sk'      => (int) $row['kedziu_sk'],
             'nuotrauka'      => $photo !== '' ? $photo : null,
+            'etikete_puse'   => $row['etikete_puse'] === 'kaire' ? 'kaire' : 'desine',
             'iranga'         => $equipmentByRoom[$id] ?? [],
         ];
     }

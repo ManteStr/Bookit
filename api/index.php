@@ -14,6 +14,7 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/routes/ping.php';
 require_once __DIR__ . '/routes/auth.php';
 require_once __DIR__ . '/routes/rooms.php';
+require_once __DIR__ . '/routes/admin.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -26,6 +27,16 @@ $routes = [
     'POST auth/login'    => 'route_auth_login',
     'POST auth/logout'   => 'route_auth_logout',
     'GET rooms'          => 'route_rooms_list',
+
+    // Administratorius (visi tikrina require_admin)
+    'GET admin/rooms'             => 'route_admin_rooms_list',
+    'POST admin/rooms/save'       => 'route_admin_rooms_save',
+    'GET admin/libraries'         => 'route_admin_libraries_list',
+    'POST admin/libraries/save'   => 'route_admin_libraries_save',
+    'POST admin/libraries/map'    => 'route_admin_libraries_map',
+    'GET admin/users'             => 'route_admin_users_list',
+    'POST admin/users/update'     => 'route_admin_users_update',
+    'POST admin/users/create'     => 'route_admin_users_create',
 ];
 
 try {

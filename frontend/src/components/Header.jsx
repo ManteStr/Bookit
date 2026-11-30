@@ -61,6 +61,11 @@ export function Header() {
                 <NavLink to="/kalendorius" onClick={closeMenu}>
                   Kalendorius
                 </NavLink>
+                {user?.is_admin && (
+                  <NavLink to="/admin" onClick={closeMenu}>
+                    Administravimas
+                  </NavLink>
+                )}
               </nav>
             )}
           </div>
@@ -88,6 +93,11 @@ export function Header() {
                     </strong>
                     <span>{user.el_pastas}</span>
                   </div>
+                  {user.is_admin && (
+                    <Link to="/admin" onClick={closeProfile}>
+                      Administravimas
+                    </Link>
+                  )}
                   <button type="button" onClick={handleLogout}>
                     Atsijungti
                   </button>

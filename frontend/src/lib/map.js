@@ -33,3 +33,24 @@ export function prepareSvg(text) {
 
   return new XMLSerializer().serializeToString(svg)
 }
+
+/**
+ * Palyginamas kambario "raktas": be didžiųjų raidžių, tarpų ir skyrybos.
+ * 'T-1 1.15', 'T-1_1.15' ir 't1115' duoda tą patį raktą, todėl nesvarbu, kaip
+ * Figma pervadina id su tarpais ar taškais.
+ */
+export function roomKey(value) {
+  return String(value).toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+/** "room-211" / "label-211" -> raktas kambariui; kitiems id -> null. */
+export function roomKeyFromId(id) {
+  const match = /^(?:room|label)-(.+)$/.exec(id)
+  return match ? roomKey(match[1]) : null
+}
+
+/** "arrow-211-2" -> kambario 211 raktas (paskutinis -skaičius yra rodyklės numeris). */
+export function arrowKeyFromId(id) {
+  const match = /^arrow-(.+?)(?:-\d+)?$/.exec(id)
+  return match ? roomKey(match[1]) : null
+}
