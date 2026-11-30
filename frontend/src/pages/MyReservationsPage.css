@@ -1,0 +1,22 @@
+.my-reservations { width: 100%; }
+.my-reservations h1 { margin: 0; color: var(--text); font-size: 1.8rem; }
+.my-reservations-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.my-reservations-head p { margin: 7px 0 0; color: var(--muted); }
+.my-reservations-filters { display: flex; gap: 12px; margin-bottom: 16px; }
+.my-reservations-filters input, .my-reservations-filters select { min-height: 42px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--white); color: var(--text); font: inherit; }
+.my-reservations-filters input { flex: 1; min-width: 180px; }
+.my-reservations-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
+.my-reservations-table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
+.my-reservations-table th, .my-reservations-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.my-reservations-table th { background: var(--bg); color: var(--muted); font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.my-reservations-table td { font-size: .9rem; }
+.my-reservations-table tbody tr:last-child td { border-bottom: 0; }
+.my-reservations-note { min-width: 130px; max-width: 220px; white-space: normal; overflow-wrap: anywhere; }
+.my-reservation-badge { display: inline-block; padding: 5px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.my-reservation-badge-ok { background: #e5f4eb; color: #26734d; }
+.my-reservation-badge-off { background: #f1e8e8; color: #8a4141; }
+.my-reservation-badge-pending { background: #fff3d8; color: #89651a; }
+.my-reservations-status { padding: 22px; color: var(--muted); text-align: center; }
+.my-reservations-error { color: #a33; }
+.my-reservations-count { margin-top: 12px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 640px) { .my-reservations-head { align-items: flex-start; flex-direction: column; } .my-reservations-filters { flex-direction: column; } }

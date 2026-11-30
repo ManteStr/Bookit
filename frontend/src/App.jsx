@@ -4,14 +4,17 @@ import { AuthLayout } from './components/layouts/AuthLayout.jsx'
 import { MainLayout } from './components/layouts/MainLayout.jsx'
 import AdminLibrariesPage from './pages/admin/AdminLibrariesPage.jsx'
 import AdminRoomsPage from './pages/admin/AdminRoomsPage.jsx'
+import AdminReservationsPage from './pages/admin/AdminReservationsPage.jsx'
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx'
 import CalendarPage from './pages/CalendarPage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import MapPage from './pages/MapPage.jsx'
+import MyReservationsPage from './pages/MyReservationsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import ReservationPage from './pages/ReservationPage.jsx'
 import RoomDetailPage from './pages/RoomDetailPage.jsx'
 import RoomsPage from './pages/RoomsPage.jsx'
 
@@ -24,6 +27,8 @@ export default function App() {
         <Route path="/kambariai/:id" element={<RoomDetailPage />} />
         <Route path="/zemelapis" element={<MapPage />} />
         <Route path="/kalendorius" element={<CalendarPage />} />
+        <Route path="/rezervuoti" element={<ReservationPage />} />
+        <Route path="/mano-rezervacijos" element={<MyReservationsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/admin" element={<AdminLayout />}>
@@ -31,7 +36,7 @@ export default function App() {
         <Route path="kambariai" element={<AdminRoomsPage />} />
         <Route path="bibliotekos" element={<AdminLibrariesPage />} />
         <Route path="vartotojai" element={<AdminUsersPage />} />
-        <Route path="rezervacijos" element={<ComingSoonPage title="Rezervacijos" />} />
+        <Route path="rezervacijos" element={<AdminReservationsPage />} />
         <Route path="tekstai" element={<ComingSoonPage title="Tekstai" />} />
       </Route>
       <Route element={<AuthLayout />}>

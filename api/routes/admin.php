@@ -427,3 +427,46 @@ function route_admin_users_create(): never
 
     json_response(['ok' => true, 'id' => (int) $pdo->lastInsertId()], 201);
 }
+
+
+// ---------- Rezervacijos ----------
+
+/** Visų rezervacijų sąrašas administratoriaus lentelei. */
+function route_admin_reservations_list(): never
+{
+    require_admin();
+    $pdo = getDbConnection();
+    $stmt = $pdo->query(
+        'SELECT r.rezervacijos_id, r.data, r.pradzios_laikas, r.pabaigos_laikas,
+                r.pastaba, r.busena, r.sukurimo_data,
+                v.vardas, v.pavarde, v.el_pastas,
+                k.pavadinimas AS kambario_pavadinimas, k.kambario_nr,
+                b.pavadinimas AS bibliotekos_pavadinimas
+           FROM rezervacijos r
+           JOIN vartotojai v ON v.vartotojo_id = r.vartotojo_id
+           JOIN kambariai k ON k.kambario_id = r.kambario_id
+           JOIN bibliotekos b ON b.bibliotekos_id = k.bibliotekos_id
+          ORDER BY r.data DESC, r.pradzios_laikas DESC, r.rezervacijos_id DESC'
+    );
+
+    $reservations = [];
+    foreach ($stmt as $row) {
+        $reservations[] = [
+            'id'                 => (int) $row['rezervacijos_id'],
+            'data'               => $row['data'],
+            'pradzios_laikas'    => $row['pradzios_laikas'],
+            'pabaigos_laikas'    => $row['pabaigos_laikas'],
+            'pastaba'            => $row['pastaba'],
+            'busena'             => $row['busena'],
+            'sukurimo_data'      => $row['sukurimo_data'],
+            'vardas'             => $row['vardas'],
+            'pavarde'            => $row['pavarde'],
+            'el_pastas'          => $row['el_pastas'],
+            'kambarys'           => $row['kambario_pavadinimas'],
+            'kambario_nr'        => $row['kambario_nr'],
+            'biblioteka'         => $row['bibliotekos_pavadinimas'],
+        ];
+    }
+
+    json_response(['ok' => true, 'rezervacijos' => $reservations]);
+}

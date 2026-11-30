@@ -93,6 +93,9 @@ export function Header() {
                     </strong>
                     <span>{user.el_pastas}</span>
                   </div>
+                  <Link to="/mano-rezervacijos" onClick={closeProfile}>
+                    Mano rezervacijos
+                  </Link>
                   {user.is_admin && (
                     <Link to="/admin" onClick={closeProfile}>
                       Administravimas

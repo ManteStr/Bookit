@@ -295,3 +295,43 @@
     flex-wrap: wrap;
   }
 }
+
+
+/* ---- Rezervacijų administravimo lentelė ---- */
+.admin-reservation-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.admin-reservation-filters .admin-search {
+  flex: 1 1 300px;
+}
+.admin-reservation-filters .admin-search input {
+  width: min(440px, 100%);
+  margin: 0;
+}
+.admin-reservation-filters select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--text);
+}
+.admin-reservations-table {
+  min-width: 1120px;
+}
+.admin-reservation-time {
+  white-space: nowrap;
+}
+.admin-reservation-note {
+  max-width: 220px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.badge-pending {
+  background: #fff3d6;
+  color: #805b00;
+}

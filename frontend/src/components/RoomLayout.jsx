@@ -22,6 +22,7 @@ export function RoomLayout({ room }) {
   return (
     <div className="room-layout">
       <img src={src} alt={`Kambario ${room.nr} išdėstymas`} onError={() => setFailedSrc(src)} />
+      <span className="room-layout-nr">{room.nr}</span>
     </div>
   )
 }
