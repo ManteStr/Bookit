@@ -1,8 +1,11 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useRooms } from '../hooks/useRooms.js'
 import { api } from '../api/client.js'
+import { useAuth } from '../auth/useAuth.js'
+import { BlockModal } from '../components/BlockModal.jsx'
+import { RestrictedDialog } from '../components/RestrictedDialog.jsx'
 import './CalendarPage.css'
 
 const START_HOUR = 8
@@ -74,7 +77,18 @@ function getDateFromNavigation(requestedDate) {
   return startOfWeek(new Date())
 }
 
+// Kalendorių mato tik prisijungę vartotojai (svečiui – langas su prisijungimo kvietimu).
 export default function CalendarPage() {
+  const { user, loading } = useAuth()
+  const navigate = useNavigate()
+  const closeDialog = useCallback(() => navigate('/'), [navigate])
+
+  if (loading) return null
+  if (!user) return <RestrictedDialog onClose={closeDialog} />
+  return <Calendar />
+}
+
+function Calendar() {
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -119,6 +133,8 @@ export default function CalendarPage() {
 
   const [selectedLibraryId, setSelectedLibraryId] = useState(null)
   const [view, setView] = useState('week')
+  const [activeEvent, setActiveEvent] = useState(null) // paspaustas rezervacijos blokas
+  const [reloadTick, setReloadTick] = useState(0) // padidinamas, kad rezervacijos būtų perkrautos
 
   // Reservation response state.
   const [reservationResult, setReservationResult] = useState({
@@ -226,7 +242,7 @@ export default function CalendarPage() {
     return () => {
       cancelled = true
     }
-  }, [requestRoomId, requestKey, requestFrom, requestTo])
+  }, [requestRoomId, requestKey, requestFrom, requestTo, reloadTick])
 
   // Manually select a room.
   function selectRoom(room) {
@@ -517,17 +533,12 @@ export default function CalendarPage() {
                           item.isMine
                             ? 'event-personal'
                             : 'event-demo'
-                        }`}
+                        }${item.status === 'nepatvirtinta' ? ' event-pending' : ''}`}
                         style={{
                           top: `${top}px`,
                           height: `${Math.max(height - 3, 25)}px`,
                         }}
-                        onClick={() =>
-                          window.alert(
-                            `${item.title}\n` +
-                            `${item.start}–${item.end}`
-                          )
-                        }
+                        onClick={() => setActiveEvent(item)}
                       >
 
                         <strong>{item.title}</strong>
@@ -535,6 +546,12 @@ export default function CalendarPage() {
                         <span>
                           {item.start} – {item.end}
                         </span>
+
+                        {item.user && (
+                          <span>
+                            {item.user.vardas} {item.user.pavarde}
+                          </span>
+                        )}
 
                       </button>
                     )
@@ -582,6 +599,29 @@ export default function CalendarPage() {
         ))}
 
       </div>
+
+      {/* RESERVATION DETAILS */}
+      {activeEvent && selectedRoom && (
+        <BlockModal
+          block={{
+            id: activeEvent.id,
+            data: activeEvent.date,
+            nuo: activeEvent.start,
+            iki: activeEvent.end,
+            busena: activeEvent.status,
+            mano: activeEvent.isMine,
+            pastaba: activeEvent.note,
+            galioja_iki: activeEvent.expiresAt,
+            vartotojas: activeEvent.user,
+          }}
+          room={selectedRoom}
+          onClose={() => setActiveEvent(null)}
+          onChanged={() => {
+            setActiveEvent(null)
+            setReloadTick((n) => n + 1)
+          }}
+        />
+      )}
 
     </section>
   )

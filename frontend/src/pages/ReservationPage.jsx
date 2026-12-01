@@ -5,6 +5,9 @@ import { RoomLayout } from '../components/RoomLayout.jsx'
 import { useRooms } from '../hooks/useRooms.js'
 import { api } from '../api/client.js'
 import { useAuth } from '../auth/useAuth.js'
+import { useApiGet } from '../hooks/useApiGet.js'
+import { fromMinutes } from '../lib/dates.js'
+import { isOccupied } from '../lib/reservations.js'
 import './ReservationPage.css'
 
 function todayKey() {
@@ -18,6 +21,11 @@ function todayKey() {
 function minutes(value) {
   const [hours, mins] = value.split(':').map(Number)
   return hours * 60 + mins
+}
+
+// Pradinė pabaiga: valanda po pradžios, bet ne vėliau nei 16:00.
+function defaultEnd(start) {
+  return fromMinutes(Math.min(minutes(start) + 60, 16 * 60))
 }
 
 function roomLabel(room) {
@@ -47,13 +55,14 @@ export default function ReservationPage() {
   const [form, setForm] = useState({
     date: location.state?.date || todayKey(),
     start: location.state?.start || '11:00',
-    end: '12:00',
+    end: location.state?.end || defaultEnd(location.state?.start || '11:00'),
     note: '',
   })
+  const [notify, setNotify] = useState(false)
 
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState(null) // null | 'rezervacija' | 'prenumerata'
 
 
   const selectedRoom = useMemo(
@@ -67,6 +76,12 @@ export default function ReservationPage() {
     ),
   [rooms, roomId]
 )
+
+  // Ar pasirinktu laiku kambarys laisvas? (kalendoriaus duomenys tai dienai)
+  const timeValid = Boolean(form.date && form.start && form.end && minutes(form.end) > minutes(form.start))
+  const availabilityRoute = user && selectedRoom && timeValid ? `reservations?room_id=${selectedRoom.id}&from=${form.date}&to=${form.date}` : null
+  const { data: dayData, loading: checking, error: checkError } = useApiGet(availabilityRoute)
+  const occupied = dayData ? isOccupied(dayData.reservations, form.date, form.start, form.end) : false
 
   function update(name, value) {
     setForm((current) => ({
@@ -114,19 +129,30 @@ export default function ReservationPage() {
       return
     }
 
+    if (occupied && !notify) {
+      setErrorMessage('Kambarys šiuo laiku užimtas. Pasirinkite kitą laiką arba pažymėkite „Pranešti kambariui atsilaisvinus“.')
+      return
+    }
+
     setSubmitting(true)
     setErrorMessage('')
 
-    try {
-      await api.post('reservations/create', {
-        room_id: Number(selectedRoom.id),
-        date: form.date,
-        start: form.start,
-        end: form.end,
-        note: form.note.trim(),
-      })
+    const body = {
+      room_id: Number(selectedRoom.id),
+      date: form.date,
+      start: form.start,
+      end: form.end,
+      note: form.note.trim(),
+    }
 
-      setSaved(true)
+    try {
+      if (occupied) {
+        await api.post('reservations/subscribe', body)
+        setSaved('prenumerata')
+      } else {
+        await api.post('reservations/create', body)
+        setSaved('rezervacija')
+      }
     } catch (requestError) {
       setErrorMessage(
         requestError.message ||
@@ -172,9 +198,9 @@ export default function ReservationPage() {
             <h1>KAMBARIO REZERVACIJA</h1>
 
             <div className="confirmation-message">
-              Kambarys rezervuotas! Per artimiausias 5 val.
-              patvirtinkite arba atšaukite rezervaciją per el.
-              paštu gautas nuorodas.
+              {saved === 'prenumerata'
+                ? 'Gerai! Kai kambarys pasirinktu laiku atsilaisvins, pranešime jums el. paštu.'
+                : 'Kambarys rezervuotas! Per artimiausias 5 val. patvirtinkite rezervaciją per el. paštu gautą nuorodą, kitaip ji bus atšaukta.'}
             </div>
 
             <div className="confirmation-details">
@@ -307,9 +333,24 @@ export default function ReservationPage() {
 
           </div>
 
-          <p className="reservation-availability">
-            Pasirinkite laiką ir patikrinkite kambario kalendorių.
-          </p>
+          <div className="reservation-availability-box" aria-live="polite">
+            {!user && <p className="reservation-availability">Prisijunkite, kad matytumėte kambario užimtumą.</p>}
+            {user && !timeValid && <p className="reservation-availability reservation-availability-warn">Pabaiga turi būti vėliau už pradžią.</p>}
+            {user && timeValid && checking && <p className="reservation-availability reservation-availability-muted">Tikrinama…</p>}
+            {user && timeValid && checkError && <p className="reservation-availability reservation-availability-warn">{checkError}</p>}
+            {user && timeValid && dayData && !occupied && <p className="reservation-availability">Kambarys pasirinktu laiku laisvas</p>}
+            {user && timeValid && dayData && occupied && (
+              <>
+                <p className="reservation-availability reservation-availability-busy">
+                  Kambarys pasirinktu laiku užimtas. Ar norite, kad praneštume, kai kambarys atsilaisvins?
+                </p>
+                <label className="reservation-notify">
+                  <input type="checkbox" checked={notify} onChange={(event) => setNotify(event.target.checked)} />
+                  Pranešti kambariui atsilaisvinus
+                </label>
+              </>
+            )}
+          </div>
 
           <div className="reservation-room-row">
 
@@ -378,7 +419,7 @@ export default function ReservationPage() {
               className="reservation-primary"
               disabled={submitting}
             >
-              {submitting ? 'Saugoma…' : 'REZERVUOTI'}
+              {submitting ? 'Saugoma…' : occupied ? 'IŠSAUGOTI' : 'REZERVUOTI'}
             </button>
 
             <Link

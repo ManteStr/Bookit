@@ -7,7 +7,7 @@ import AdminRoomsPage from './pages/admin/AdminRoomsPage.jsx'
 import AdminReservationsPage from './pages/admin/AdminReservationsPage.jsx'
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx'
 import CalendarPage from './pages/CalendarPage.jsx'
-import ComingSoonPage from './pages/ComingSoonPage.jsx'
+import ConfirmPage from './pages/ConfirmPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import MapPage from './pages/MapPage.jsx'
 import MyReservationsPage from './pages/MyReservationsPage.jsx'
@@ -28,6 +28,7 @@ export default function App() {
         <Route path="/zemelapis" element={<MapPage />} />
         <Route path="/kalendorius" element={<CalendarPage />} />
         <Route path="/rezervuoti" element={<ReservationPage />} />
+        <Route path="/patvirtinti" element={<ConfirmPage />} />
         <Route path="/mano-rezervacijos" element={<MyReservationsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
@@ -37,7 +38,6 @@ export default function App() {
         <Route path="bibliotekos" element={<AdminLibrariesPage />} />
         <Route path="vartotojai" element={<AdminUsersPage />} />
         <Route path="rezervacijos" element={<AdminReservationsPage />} />
-        <Route path="tekstai" element={<ComingSoonPage title="Tekstai" />} />
       </Route>
       <Route element={<AuthLayout />}>
         <Route path="/prisijungti" element={<LoginPage />} />

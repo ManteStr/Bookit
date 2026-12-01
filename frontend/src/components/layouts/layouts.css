@@ -20,6 +20,7 @@
   flex-direction: column;
   align-items: center;
   padding: 32px 16px 48px;
+  background: #e3f1e8; /* šviesiai žalias visas fonas už kortelės ribų */
 }
 
 .auth-logo {

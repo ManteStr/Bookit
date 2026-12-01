@@ -9,7 +9,6 @@ const SECTIONS = [
   { to: '/admin/bibliotekos', label: 'Bibliotekos' },
   { to: '/admin/vartotojai', label: 'Vartotojai' },
   { to: '/admin/rezervacijos', label: 'Rezervacijos' },
-  { to: '/admin/tekstai', label: 'Tekstai' },
 ]
 
 // Administravimo skydelio maketas. Neadministratoriams turinio nerodo.

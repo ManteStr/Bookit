@@ -1,0 +1,298 @@
+/* Rezervacijos forma, bloko langas, profilis, patvirtinimas */
+.rv-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.rv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rv-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.rv-field label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.rv-field input,
+.rv-field select,
+.rv-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+}
+.rv-field textarea {
+  resize: vertical;
+}
+.rv-field input:focus,
+.rv-field select:focus,
+.rv-field textarea:focus {
+  border-color: var(--green);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 122, 87, 0.2);
+}
+.rv-availability {
+  min-height: 24px;
+}
+.rv-msg {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.rv-msg-free {
+  color: var(--green);
+}
+.rv-msg-busy {
+  color: var(--orange-dark);
+}
+.rv-msg-warn {
+  color: var(--danger);
+}
+.rv-msg-muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+.rv-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.92rem;
+}
+.rv-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--orange);
+}
+.rv-calendar-btn {
+  align-self: flex-start;
+  min-height: 38px;
+  padding: 6px 16px;
+  font-size: 0.8rem;
+}
+.rv-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecea;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+.rv-layout {
+  position: sticky;
+  top: 16px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+/* ---- Bloko langas ---- */
+.rv-facts {
+  margin: 0 0 14px;
+}
+.rv-facts div {
+  display: flex;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rv-facts dt {
+  flex: 0 0 100px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.rv-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rv-panel {
+  margin: 10px 0 0;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.rv-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.rv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.rv-confirm {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.rv-confirm p {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+.rv-admin {
+  margin-bottom: 12px;
+}
+.rv-tabs {
+  display: flex;
+  gap: 8px;
+}
+.rv-tab {
+  padding: 7px 16px;
+  border: 1.5px solid var(--green);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rv-tab-active {
+  background: var(--green);
+  color: var(--white);
+}
+
+/* ---- Būsenų ženkliukai ---- */
+.rv-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rv-badge-rezervuota {
+  background: #dcefe3;
+  color: var(--green-dark);
+}
+.rv-badge-nepatvirtinta {
+  background: var(--peach);
+  color: #8a4a1f;
+}
+.rv-badge-ivykdyta {
+  background: #e4e7ec;
+  color: #4a5361;
+}
+.rv-badge-atsaukta {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* ---- Profilis / patvirtinimas ---- */
+.rv-page {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.rv-page h1 {
+  margin-bottom: 6px;
+}
+.rv-page h2 {
+  margin: 28px 0 12px;
+  font-size: 1.15rem;
+}
+.rv-lead {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.rv-empty {
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.rv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+}
+.rv-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rv-item-main strong {
+  font-size: 1rem;
+}
+.rv-item-main span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.rv-item-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.rv-item-past {
+  opacity: 0.8;
+}
+.rv-confirm-card {
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 32px 28px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.rv-confirm-card h1 {
+  margin-bottom: 12px;
+  font-size: 1.5rem;
+}
+.rv-confirm-card p {
+  margin: 0 0 18px;
+}
+.rv-ok h1 {
+  color: var(--green);
+}
+.rv-bad h1 {
+  color: var(--danger);
+}
+
+@media (max-width: 800px) {
+  .rv-grid {
+    grid-template-columns: 1fr;
+  }
+  .rv-layout {
+    position: static;
+    order: -1;
+    max-height: 220px;
+  }
+  .rv-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .rv-item-side {
+    justify-content: flex-start;
+  }
+}

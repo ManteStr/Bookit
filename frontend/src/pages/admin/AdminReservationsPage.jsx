@@ -1,9 +1,14 @@
 import { useMemo, useState } from 'react'
+import { api } from '../../api/client.js'
+import { AdminModal } from '../../components/admin/AdminModal.jsx'
+import { useToast } from '../../components/toast/useToast.js'
 import { useApiGet } from '../../hooks/useApiGet.js'
+import './AdminReservations.css'
 
 const STATUS_LABELS = {
   nepatvirtinta: 'Laukia patvirtinimo',
   rezervuota: 'Patvirtinta',
+  ivykdyta: 'Įvykdyta',
   atsaukta: 'Atšaukta',
   pasibaigusi: 'Pasibaigusi',
   expired: 'Pasibaigusi',
@@ -21,7 +26,7 @@ function formatTime(value) {
 
 function statusClass(status) {
   if (status === 'rezervuota') return 'badge-ok'
-  if (status === 'atsaukta' || status === 'pasibaigusi' || status === 'expired') return 'badge-off'
+  if (status === 'atsaukta' || status === 'ivykdyta' || status === 'pasibaigusi' || status === 'expired') return 'badge-off'
   return 'badge-pending'
 }
 
@@ -29,6 +34,11 @@ export default function AdminReservationsPage() {
   const { data, loading, error, reload } = useApiGet('admin/reservations')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('visi')
+  const [target, setTarget] = useState(null) // rezervacija, kurią atšaukiame
+  const [reason, setReason] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState('')
+  const toast = useToast()
 
   const reservations = data?.rezervacijos || []
   const filtered = useMemo(() => {
@@ -48,6 +58,32 @@ export default function AdminReservationsPage() {
       return matchesStatus && (!query || searchable.includes(query))
     })
   }, [reservations, search, statusFilter])
+
+  function startCancel(item) {
+    setTarget(item)
+    setReason('')
+    setFormError('')
+  }
+
+  async function submitCancel(event) {
+    event.preventDefault()
+    if (reason.trim().length < 3) {
+      setFormError('Nurodykite atšaukimo priežastį (bent 3 simboliai).')
+      return
+    }
+    setSaving(true)
+    setFormError('')
+    try {
+      await api.post('reservations/cancel', { reservation_id: target.id, priezastis: reason.trim() })
+      toast.success('Rezervacija atšaukta, vartotojas informuotas el. paštu.')
+      setTarget(null)
+      reload()
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   if (loading) return <p className="admin-status">Kraunamos rezervacijos…</p>
   if (error) {
@@ -85,9 +121,8 @@ export default function AdminReservationsPage() {
           <option value="visi">Visos būsenos</option>
           <option value="nepatvirtinta">Laukia patvirtinimo</option>
           <option value="rezervuota">Patvirtinta</option>
+          <option value="ivykdyta">Įvykdyta</option>
           <option value="atsaukta">Atšaukta</option>
-          <option value="pasibaigusi">Pasibaigusi</option>
-          <option value="expired">Pasibaigusi (expired)</option>
         </select>
       </div>
 
@@ -105,6 +140,7 @@ export default function AdminReservationsPage() {
               <th>Pastaba</th>
               <th>Būsena</th>
               <th>Sukurta</th>
+              <th />
             </tr>
           </thead>
           <tbody>
@@ -124,11 +160,18 @@ export default function AdminReservationsPage() {
                   </span>
                 </td>
                 <td>{formatDate(item.sukurimo_data)}</td>
+                <td className="cell-actions">
+                  {item.galima_atsaukti && (
+                    <button type="button" className="btn-link" onClick={() => startCancel(item)}>
+                      Atšaukti
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={10} className="admin-status">
+                <td colSpan={11} className="admin-status">
                   {reservations.length === 0 ? 'Rezervacijų dar nėra.' : 'Pagal pasirinktus kriterijus rezervacijų nerasta.'}
                 </td>
               </tr>
@@ -137,6 +180,31 @@ export default function AdminReservationsPage() {
         </table>
       </div>
       <p className="admin-note">Rodoma {filtered.length} iš {reservations.length} rezervacijų.</p>
+
+      {target && (
+        <AdminModal title="Atšaukti rezervaciją" onClose={() => setTarget(null)}>
+          <form onSubmit={submitCancel}>
+            <p>
+              {target.kambarys}, {target.kambario_nr} · {formatDate(target.data)} · {formatTime(target.pradzios_laikas)}–{formatTime(target.pabaigos_laikas)}
+              <br />
+              {[target.vardas, target.pavarde].filter(Boolean).join(' ')} ({target.el_pastas})
+            </p>
+            <div className="af-field">
+              <label htmlFor="cancel-reason">Atšaukimo priežastis (bus išsiųsta vartotojui)</label>
+              <textarea id="cancel-reason" className="admin-reason" rows={3} maxLength={255} value={reason} onChange={(event) => setReason(event.target.value)} />
+            </div>
+            {formError && <p className="af-form-error">{formError}</p>}
+            <div className="af-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setTarget(null)}>
+                Uždaryti
+              </button>
+              <button type="submit" className="btn btn-orange" disabled={saving}>
+                {saving ? 'Atšaukiama…' : 'Atšaukti rezervaciją'}
+              </button>
+            </div>
+          </form>
+        </AdminModal>
+      )}
     </section>
   )
 }

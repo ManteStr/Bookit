@@ -98,6 +98,41 @@
   font-size: 13px;
 }
 
+.reservation-availability-box {
+  display: grid;
+  gap: 8px;
+}
+
+.reservation-availability-box p {
+  margin: 0;
+}
+
+.reservation-availability-warn {
+  color: #b42318;
+}
+
+.reservation-availability-muted {
+  color: var(--muted);
+}
+
+.reservation-availability-busy {
+  color: var(--orange-dark);
+  font-weight: 600;
+}
+
+.reservation-notify {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.reservation-notify input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--orange);
+}
+
 /* Room selector */
 
 .reservation-room-row {

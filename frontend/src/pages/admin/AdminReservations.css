@@ -1,0 +1,7 @@
+/* Administratoriaus rezervacijų puslapio papildomi stiliai */
+.badge-pending { background: var(--peach); color: #8a4a1f; }
+.admin-reservation-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.admin-reservation-filters .admin-search { flex: 1; min-width: 220px; }
+.admin-reservation-filters .admin-search input { width: 100%; margin-bottom: 0; }
+.admin-reservation-filters select { min-height: 42px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--white); }
+.admin-reason { width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; resize: vertical; }
