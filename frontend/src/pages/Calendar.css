@@ -102,7 +102,7 @@
 }
 .cal-legend .lg-pending::before {
   background: var(--peach);
-  border: 1.5px dashed var(--brown);
+  border: 1.5px var(--brown);
 }
 
 /* ---- Tinklelis ---- */
@@ -181,7 +181,7 @@
   background: var(--green);
 }
 .cal-block-pending {
-  border: 1.5px dashed var(--brown);
+  border: 1.5px var(--brown);
   background: var(--peach);
   color: var(--brown);
 }

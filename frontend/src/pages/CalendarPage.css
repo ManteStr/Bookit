@@ -85,6 +85,10 @@
   cursor: pointer;
   padding: 2px;
 }
+.calendar-arrow:disabled {
+  opacity: .25;
+  cursor: not-allowed;
+}
 
 .calendar-view-toggle {
   justify-self: end;
@@ -191,7 +195,17 @@
 .calendar-event strong { font-size: 11px; font-weight: 500; line-height: 1.2; }
 .calendar-event span { font-size: 10px; line-height: 1.2; white-space: nowrap; }
 .calendar-event.event-personal { background: var(--green); }
-.calendar-event.event-pending { background: #dcefe3; color: var(--green-dark); outline: 1.5px dashed var(--green); outline-offset: -2px; }
+.calendar-event.event-pending {
+  background: rgba(92, 61, 43, .20);
+  color: var(--brown);
+  outline: 1.5px var(--brown);
+  outline-offset: -2px;
+}
+.calendar-event.event-pending.event-personal {
+  background: rgba(59, 122, 87, .22);
+  color: var(--green-dark);
+  outline-color: var(--green);
+}
 .calendar-event:hover { filter: brightness(1.12); }
 .calendar-hint { margin: 8px 2px 0; color: #78817b; font-size: 12px; }
 
@@ -200,12 +214,17 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  align-items: stretch;
+  gap: 18px;
+  padding: 4px 8px;
 }
 /* tokie patys mygtukai kaip žemėlapio puslapyje (.map-lib) */
 .calendar-library-pill {
-  min-width: 220px;
-  padding: 9px 22px;
+  flex: 1 1 260px;
+  max-width: 340px;
+  min-width: min(100%, 240px);
+  min-height: 44px;
+  padding: 11px 24px;
   border: 2px solid var(--peach);
   border-radius: 999px;
   background: var(--white);

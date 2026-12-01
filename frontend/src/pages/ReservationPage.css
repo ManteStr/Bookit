@@ -204,13 +204,14 @@
 
 .reservation-primary {
   order: 1;
-  border: 1px solid var(--green);
-  background: var(--green);
+  border: 1px solid var(--orange);
+  background: var(--orange);
   color: #ffffff;
 }
 
 .reservation-primary:hover {
-  background: var(--green-dark);
+  border-color: #cf7139;
+  background: #cf7139;
 }
 
 .reservation-primary:disabled {
@@ -222,13 +223,13 @@
 
 .reservation-secondary {
   order: 2;
-  border: 1px solid #aeb5b0;
+  border: 1px solid var(--orange);
   background: transparent;
-  color: var(--text);
+  color: var(--orange);
 }
 
 .reservation-secondary:hover {
-  background: rgba(59, 122, 87, 0.08);
+  background: rgba(230, 133, 69, 0.10);
 }
 
 /* Error messages */
@@ -263,6 +264,15 @@
   border-radius: 0;
   background: #402d20 !important;
   box-shadow: none !important;
+}
+
+.room-layout-nr {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  top: auto;
+  left: auto;
+  text-align: right;
 }
 
 .reservation-room-panel .room-layout img {

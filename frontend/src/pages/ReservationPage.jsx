@@ -84,11 +84,15 @@ export default function ReservationPage() {
   const occupied = dayData ? isOccupied(dayData.reservations, form.date, form.start, form.end) : false
 
   function update(name, value) {
-    setForm((current) => ({
-      ...current,
-      [name]: value,
-    }))
-
+    setForm((current) => {
+      if (name === 'start') {
+        const nextEnd = minutes(current.end) <= minutes(value)
+          ? defaultEnd(value)
+          : current.end
+        return { ...current, start: value, end: nextEnd }
+      }
+      return { ...current, [name]: value }
+    })
     setErrorMessage('')
   }
 
@@ -320,7 +324,7 @@ export default function ReservationPage() {
 
               <input
                 type="time"
-                min="08:15"
+                min={fromMinutes(minutes(form.start) + 15)}
                 max="16:00"
                 step="900"
                 value={form.end}

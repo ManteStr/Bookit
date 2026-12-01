@@ -32,6 +32,8 @@ $routes = [
     'GET reservations/mine'     => 'route_reservations_mine',
     'POST reservations/create' => 'route_reservations_create',
     'POST reservations/cancel' => 'route_reservations_cancel',
+    'POST reservations/confirm' => 'route_reservations_confirm',
+    'POST reservations/subscribe' => 'route_reservations_subscribe',
 
     // Administratorius (visi tikrina require_admin)
     'GET admin/rooms'             => 'route_admin_rooms_list',

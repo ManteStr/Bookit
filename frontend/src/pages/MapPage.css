@@ -34,12 +34,17 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  align-items: stretch;
+  gap: 18px;
+  padding: 4px 8px;
 }
 
 .map-lib {
-  min-width: 220px;
-  padding: 9px 22px;
+  flex: 1 1 260px;
+  max-width: 340px;
+  min-width: min(100%, 240px);
+  min-height: 44px;
+  padding: 11px 24px;
   border: 2px solid var(--peach);
   border-radius: 999px;
   background: var(--white);

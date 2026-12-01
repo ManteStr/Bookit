@@ -1,16 +1,14 @@
 
 import { useMemo } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuth } from '../auth/useAuth.js'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { MapView } from '../components/MapView.jsx'
-import { RoomLayout } from '../components/RoomLayout.jsx'
 import { useRooms } from '../hooks/useRooms.js'
-import { peopleLabel, splitEquipment } from '../lib/rooms.js'
 import './MapPage.css'
 
 // Adreso juostoje: /zemelapis?biblioteka=1&kambarys=3
 export default function MapPage() {
   const { data, loading, error, reload } = useRooms()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
 
   const libraryId = Number(params.get('biblioteka')) || null
@@ -59,6 +57,10 @@ export default function MapPage() {
     )
   }
 
+  if (selectedRoom) {
+    return <Navigate to={`/kambariai/${selectedRoom.id}`} replace />
+  }
+
   if (!library) {
     return (
       <p className="map-status">
@@ -71,25 +73,16 @@ export default function MapPage() {
     setParams({ biblioteka: String(id) })
 
   const selectRoom = (room) =>
-    setParams({
-      biblioteka: String(library.id),
-      kambarys: String(room.id),
+    navigate(`/kambariai/${room.id}`, {
+      state: { from: '/zemelapis' },
     })
-
-  const backToMap = () =>
-    setParams({ biblioteka: String(library.id) })
 
   return (
     <div className="map-page">
 
       <div className="map-stage">
 
-        {selectedRoom ? (
-          <MapRoomInfo
-            room={selectedRoom}
-            onBack={backToMap}
-          />
-        ) : library.zemelapis ? (
+        {library.zemelapis ? (
           <MapView
             key={library.id}
             svgUrl={library.zemelapis}
@@ -146,90 +139,3 @@ export default function MapPage() {
   )
 }
 
-function MapRoomInfo({ room, onBack }) {
-  const { user } = useAuth()
-  const navigate = useNavigate()
-
-  const { tech, extra } = splitEquipment(room)
-
-  function handleReserve() {
-    navigate('/rezervuoti', {
-      state: {
-        roomId: room.id,
-      },
-    })
-  }
-
-  return (
-    <div className="map-info">
-
-      <div className="map-info-text">
-
-        <button
-          type="button"
-          className="map-back"
-          onClick={onBack}
-        >
-          ← Atgal į žemėlapį
-        </button>
-
-        <h1>
-          {room.pavadinimas}, {room.nr}
-        </h1>
-
-        <dl>
-
-          <div>
-            <dt>Talpa:</dt>
-            <dd>{peopleLabel(room.talpa)}</dd>
-          </div>
-
-          <div>
-            <dt>Įranga:</dt>
-            <dd>
-              {tech.length > 0 ? tech.join(', ') : 'Nėra'}
-            </dd>
-          </div>
-
-          {extra.length > 0 && (
-            <div>
-              <dt>Papildomi įrankiai:</dt>
-              <dd>{extra.join(', ').toLowerCase()}</dd>
-            </div>
-          )}
-
-        </dl>
-
-        {user ? (
-          <button
-            type="button"
-            className="btn btn-orange"
-            onClick={handleReserve}
-          >
-            Rezervuoti
-          </button>
-        ) : (
-          <>
-            <p className="map-info-note">
-              Norėdami rezervuoti darbo kambarį,
-              prisijunkite prie sistemos.
-            </p>
-
-            <Link
-              to="/prisijungti"
-              className="btn btn-outline"
-            >
-              Prisijungti
-            </Link>
-          </>
-        )}
-
-      </div>
-
-      <div className="map-info-layout">
-        <RoomLayout room={room} />
-      </div>
-
-    </div>
-  )
-}

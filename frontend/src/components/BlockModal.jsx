@@ -74,18 +74,6 @@ export function BlockModal({ block, room, onClose, onChanged }) {
             {block.nuo}–{block.iki}
           </dd>
         </div>
-        <div>
-          <dt>Būsena</dt>
-          <dd>
-            <span className={`rv-badge rv-badge-${block.busena}`}>{STATUS_LABEL[block.busena]}</span>
-          </dd>
-        </div>
-        {block.pastaba && (
-          <div>
-            <dt>Pastaba</dt>
-            <dd>{block.pastaba}</dd>
-          </div>
-        )}
       </dl>
 
       {block.mano && block.busena === 'nepatvirtinta' && (

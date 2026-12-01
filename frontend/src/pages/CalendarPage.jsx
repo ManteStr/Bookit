@@ -33,11 +33,11 @@ function getRoomLabel(room) {
 function startOfWeek(date) {
   const result = new Date(date)
   result.setHours(0, 0, 0, 0)
-
-  const day = (result.getDay() + 6) % 7
-  result.setDate(result.getDate() - day)
-
   return result
+}
+
+function todayStart() {
+  return startOfWeek(new Date())
 }
 
 function addDays(date, amount) {
@@ -66,15 +66,15 @@ function timeToMinutes(value) {
 }
 
 function getDateFromNavigation(requestedDate) {
+  const today = todayStart()
   if (requestedDate) {
     const parsedDate = new Date(`${requestedDate}T12:00:00`)
-
     if (!Number.isNaN(parsedDate.getTime())) {
-      return startOfWeek(parsedDate)
+      const requested = startOfWeek(parsedDate)
+      return requested < today ? today : requested
     }
   }
-
-  return startOfWeek(new Date())
+  return today
 }
 
 // Kalendorių mato tik prisijungę vartotojai (svečiui – langas su prisijungimo kvietimu).
@@ -244,14 +244,14 @@ function Calendar() {
     }
   }, [requestRoomId, requestKey, requestFrom, requestTo, reloadTick])
 
-  // Manually select a room.
+  // Select a room for the calendar without leaving the calendar page.
   function selectRoom(room) {
+    setSelectedLibraryId(room.bibliotekos_id ?? null)
     setRoomOverride({
       locationKey,
       roomId: String(room.id),
     })
-
-    setSelectedLibraryId(room.bibliotekos_id)
+    setActiveEvent(null)
   }
 
   // Change selected library.
@@ -290,10 +290,11 @@ function Calendar() {
       weekStart,
       amount * (view === 'day' ? 1 : 7)
     )
+    const today = todayStart()
 
     setWeekOverride({
       locationKey,
-      date: nextDate,
+      date: nextDate < today ? today : nextDate,
     })
   }
 
@@ -372,6 +373,7 @@ function Calendar() {
               type="button"
               className="calendar-arrow"
               onClick={() => moveCalendar(-1)}
+              disabled={weekStart <= todayStart()}
               aria-label={
                 view === 'day'
                   ? 'Ankstesnė diena'

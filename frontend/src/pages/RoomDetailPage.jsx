@@ -1,9 +1,10 @@
 
 import { useCallback, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
 import { RestrictedDialog } from '../components/RestrictedDialog.jsx'
 import { RoomPhoto } from '../components/RoomPhoto.jsx'
+import { RoomLayout } from '../components/RoomLayout.jsx'
 import { useRooms } from '../hooks/useRooms.js'
 import { equipmentLabel } from '../lib/rooms.js'
 import './RoomDetailPage.css'
@@ -11,10 +12,12 @@ import './RoomDetailPage.css'
 export default function RoomDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const { data, loading, error, reload } = useRooms()
 
   const [showDialog, setShowDialog] = useState(false)
+  const [visualMode, setVisualMode] = useState('layout')
 
   const closeDialog = useCallback(
     () => setShowDialog(false),
@@ -80,14 +83,40 @@ export default function RoomDetailPage() {
   return (
     <div className="room-detail">
 
-      <Link to="/kambariai" className="room-back">
-        ← Visi kambariai
+      <Link to={location.state?.from || '/kambariai'} className="room-back">
+        {location.state?.from === '/kalendorius'
+          ? '← Kalendorius'
+          : location.state?.from === '/zemelapis'
+            ? '← Žemėlapis'
+            : '← Visi kambariai'}
       </Link>
 
       <div className="room-detail-grid">
 
-        <div className="room-detail-photo">
-          <RoomPhoto room={room} />
+        <div className="room-detail-visual">
+          <div className="room-visual-toggle" role="group" aria-label="Kambario vaizdas">
+            <button
+              type="button"
+              className={visualMode === 'layout' ? 'is-active' : ''}
+              aria-pressed={visualMode === 'layout'}
+              onClick={() => setVisualMode('layout')}
+            >
+              Išdėstymas
+            </button>
+            <button
+              type="button"
+              className={visualMode === 'photo' ? 'is-active' : ''}
+              aria-pressed={visualMode === 'photo'}
+              onClick={() => setVisualMode('photo')}
+            >
+              Nuotrauka
+            </button>
+          </div>
+          <div className="room-detail-photo">
+            {visualMode === 'layout'
+              ? <RoomLayout room={room} />
+              : <RoomPhoto room={room} />}
+          </div>
         </div>
 
         <div className="room-detail-info">
@@ -96,13 +125,17 @@ export default function RoomDetailPage() {
             {room.pavadinimas}, {room.nr}
           </h1>
 
-          {library && (
-            <p className="room-detail-lib">
-              {library.pavadinimas}, {library.adresas}
-            </p>
-          )}
-
           <dl className="room-facts">
+
+            <div className="room-fact-location">
+              <dt>Filialas</dt>
+              <dd>{library?.pavadinimas || '—'}</dd>
+            </div>
+
+            <div className="room-fact-location">
+              <dt>Adresas</dt>
+              <dd>{library?.adresas || '—'}</dd>
+            </div>
 
             <div>
               <dt>Aukštas</dt>

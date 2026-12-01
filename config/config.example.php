@@ -13,4 +13,16 @@ return [
         'pass'    => '', // Enter your MySQL password
         'charset' => 'utf8mb4',
     ],
+    // Gmail SMTP: use a Google App Password, never your normal Gmail password.
+    'mail' => [
+        'enabled' => true,
+        'host' => 'smtp.gmail.com',
+        'port' => 587,
+        'username' => 'mante.str101@gmail.com',
+        'password' => 'ineg nlhd wvhb jjcu',
+        'from_email' => 'mante.str101@gmail.com',
+        'from_name' => 'BookIT',
+        // Frontend URL used in confirmation links. Adjust if your local URL differs.
+        'frontend_url' => 'http://localhost:5173',
+    ],
 ];

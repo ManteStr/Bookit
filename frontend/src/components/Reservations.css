@@ -210,7 +210,7 @@
 }
 .rv-empty {
   padding: 18px;
-  border: 1px dashed var(--border);
+  border: 1px var(--border);
   border-radius: 12px;
   color: var(--muted);
   text-align: center;
