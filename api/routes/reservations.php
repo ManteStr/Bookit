@@ -19,6 +19,7 @@ function reservation_valid_time(string $value): bool
 
 function route_reservations_list(): never
 {
+    bookit_expire_pending_reservations(getDbConnection());
     $roomId = filter_input(INPUT_GET, 'room_id', FILTER_VALIDATE_INT);
     $from = is_string($_GET['from'] ?? null) ? $_GET['from'] : '';
     $to = is_string($_GET['to'] ?? null) ? $_GET['to'] : '';
@@ -87,6 +88,7 @@ function route_reservations_create(): never
     }
 
     $pdo = getDbConnection();
+    bookit_expire_pending_reservations($pdo);
     try {
         $pdo->beginTransaction();
         // Lock the room row so two simultaneous requests cannot both pass the overlap check.
@@ -110,15 +112,27 @@ function route_reservations_create(): never
             json_error('Šis kambarys tuo laiku jau rezervuotas. Pasirinkite kitą laiką.', 409);
         }
 
-        // Existing schema has no note column; keep the form note out of the DB until schema is extended.
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $token);
         $insert = $pdo->prepare(
-            "INSERT INTO rezervacijos (vartotojo_id, kambario_id, data, pradzios_laikas, pabaigos_laikas, busena, sukurimo_data, pastaba)
-             VALUES (?, ?, ?, ?, ?, 'patvirtinta', NOW(), ?)"
+            "INSERT INTO rezervacijos (vartotojo_id, kambario_id, data, pradzios_laikas, pabaigos_laikas, busena, sukurimo_data, pastaba, patvirtinimo_zetonas, galioja_iki)
+             VALUES (?, ?, ?, ?, ?, 'nepatvirtinta', NOW(), ?, ?, DATE_ADD(NOW(), INTERVAL 5 HOUR))"
         );
-        $insert->execute([$user['id'], $roomId, $date, $start . ':00', $end . ':00', $note !== '' ? $note : null]);
+        $insert->execute([$user['id'], $roomId, $date, $start . ':00', $end . ':00', $note !== '' ? $note : null, $tokenHash]);
         $id = (int) $pdo->lastInsertId();
+        $details = $pdo->prepare('SELECT v.el_pastas, v.vardas, k.pavadinimas AS kambarys, k.kambario_nr, b.pavadinimas AS biblioteka FROM vartotojai v JOIN kambariai k ON k.kambario_id = ? JOIN bibliotekos b ON b.bibliotekos_id = k.bibliotekos_id WHERE v.vartotojo_id = ?');
+        $details->execute([$roomId, $user['id']]);
+        $recipient = $details->fetch();
+        if (!$recipient) throw new RuntimeException('Nepavyko gauti rezervacijos el. pašto duomenų.');
+        $confirmUrl = bookit_frontend_url() . '/patvirtinti?zetonas=' . rawurlencode($token);
+        $safeName = htmlspecialchars((string)$recipient['vardas'], ENT_QUOTES, 'UTF-8');
+        $safeRoom = htmlspecialchars((string)$recipient['kambarys'] . ' ' . (string)$recipient['kambario_nr'], ENT_QUOTES, 'UTF-8');
+        $safeDate = htmlspecialchars($date, ENT_QUOTES, 'UTF-8');
+        $safeTime = htmlspecialchars($start . '–' . $end, ENT_QUOTES, 'UTF-8');
+        $html = '<p>Sveiki, ' . $safeName . '!</p><p>Gavome jūsų BookIT rezervacijos prašymą:</p><p><strong>' . $safeRoom . '</strong><br>' . $safeDate . ', ' . $safeTime . '</p><p>Rezervacija bus laikoma 5 valandas. Patvirtinkite ją paspaudę žemiau:</p><p><a href="' . htmlspecialchars($confirmUrl, ENT_QUOTES, 'UTF-8') . '">Patvirtinti rezervaciją</a></p>';
+        bookit_send_email((string)$recipient['el_pastas'], (string)$recipient['vardas'], 'BookIT – patvirtinkite rezervaciją', $html, 'Patvirtinkite BookIT rezervaciją per 5 valandas: ' . $confirmUrl);
         $pdo->commit();
-        json_response(['ok' => true, 'reservation_id' => $id, 'message' => 'Rezervacija sėkmingai sukurta.'], 201);
+        json_response(['ok' => true, 'reservation_id' => $id, 'message' => 'Rezervacijos patvirtinimo nuoroda išsiųsta el. paštu.'], 201);
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $e;
@@ -132,15 +146,14 @@ function route_reservations_cancel(): never
     $id = filter_var($body['reservation_id'] ?? null, FILTER_VALIDATE_INT);
     if (!$id) json_error('Nurodykite rezervaciją.');
 
-    $stmt = getDbConnection()->prepare(
-        "UPDATE rezervacijos SET busena = 'atsaukta'
-          WHERE rezervacijos_id = ? AND vartotojo_id = ?
-            AND LOWER(busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')"
-    );
+    $pdo = getDbConnection();
+    $slotStmt = $pdo->prepare("SELECT kambario_id, data, pradzios_laikas, pabaigos_laikas FROM rezervacijos WHERE rezervacijos_id = ? AND vartotojo_id = ? AND LOWER(busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')");
+    $slotStmt->execute([$id, $user['id']]);
+    $slot = $slotStmt->fetch();
+    if (!$slot) json_error('Rezervacija nerasta arba jos atšaukti negalite.', 404);
+    $stmt = $pdo->prepare("UPDATE rezervacijos SET busena = 'atsaukta', patvirtinimo_zetonas = NULL WHERE rezervacijos_id = ? AND vartotojo_id = ?");
     $stmt->execute([$id, $user['id']]);
-    if ($stmt->rowCount() !== 1) {
-        json_error('Rezervacija nerasta arba jos atšaukti negalite.', 404);
-    }
+    if ($stmt->rowCount() === 1) bookit_notify_freed_slot($pdo, (int)$slot['kambario_id'], (string)$slot['data'], (string)$slot['pradzios_laikas'], (string)$slot['pabaigos_laikas']);
     json_response(['ok' => true, 'message' => 'Rezervacija atšaukta.']);
 }
 
@@ -151,7 +164,7 @@ function route_reservations_mine(): never
     $user = require_login();
     $stmt = getDbConnection()->prepare(
         'SELECT r.rezervacijos_id, r.data, r.pradzios_laikas, r.pabaigos_laikas,
-                r.pastaba, r.busena, r.sukurimo_data,
+                r.pastaba, r.busena, r.sukurimo_data, r.galioja_iki,
                 k.pavadinimas AS kambario_pavadinimas, k.kambario_nr,
                 b.pavadinimas AS bibliotekos_pavadinimas
            FROM rezervacijos r
@@ -172,6 +185,7 @@ function route_reservations_mine(): never
             'pastaba'         => $row['pastaba'],
             'busena'          => $row['busena'],
             'sukurimo_data'   => $row['sukurimo_data'],
+            'galioja_iki'     => $row['galioja_iki'],
             'kambarys'        => $row['kambario_pavadinimas'],
             'kambario_nr'     => $row['kambario_nr'],
             'biblioteka'      => $row['bibliotekos_pavadinimas'],
@@ -179,4 +193,48 @@ function route_reservations_mine(): never
     }
 
     json_response(['ok' => true, 'rezervacijos' => $reservations]);
+}
+
+
+/** Patvirtina rezervaciją pagal vienkartinį el. paštu gautą žetoną. */
+function route_reservations_confirm(): never
+{
+    $body = read_json_body();
+    $token = body_string($body, 'zetonas');
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) json_error('Neteisingas patvirtinimo kodas.');
+    $pdo = getDbConnection();
+    bookit_expire_pending_reservations($pdo);
+    $stmt = $pdo->prepare("SELECT r.rezervacijos_id, r.kambario_id, r.data, r.pradzios_laikas, r.pabaigos_laikas, r.busena, k.pavadinimas AS kambarys, k.kambario_nr FROM rezervacijos r JOIN kambariai k ON k.kambario_id = r.kambario_id WHERE r.patvirtinimo_zetonas = ? LIMIT 1");
+    $stmt->execute([hash('sha256', $token)]);
+    $row = $stmt->fetch();
+    if (!$row) json_error('Patvirtinimo nuoroda neteisinga arba jau panaudota.', 404);
+    if ($row['busena'] === 'rezervuota') json_response(['ok' => true, 'jau_patvirtinta' => true, 'kambarys' => $row['kambarys'] . ' ' . $row['kambario_nr'], 'data' => $row['data'], 'nuo' => substr($row['pradzios_laikas'],0,5), 'iki' => substr($row['pabaigos_laikas'],0,5)]);
+    if ($row['busena'] !== 'nepatvirtinta') json_error('Šios rezervacijos patvirtinti nebegalima.');
+    $update = $pdo->prepare("UPDATE rezervacijos SET busena = 'rezervuota', galioja_iki = NULL WHERE rezervacijos_id = ? AND busena = 'nepatvirtinta' AND galioja_iki >= NOW()");
+    $update->execute([(int)$row['rezervacijos_id']]);
+    if ($update->rowCount() !== 1) json_error('Patvirtinimo laikas baigėsi. Sukurkite naują rezervaciją.', 410);
+    json_response(['ok' => true, 'jau_patvirtinta' => false, 'kambarys' => $row['kambarys'] . ' ' . $row['kambario_nr'], 'data' => $row['data'], 'nuo' => substr($row['pradzios_laikas'],0,5), 'iki' => substr($row['pabaigos_laikas'],0,5)]);
+}
+
+/** Užregistruoja el. pašto prenumeratą konkrečiam kambario laiko intervalui. */
+function route_reservations_subscribe(): never
+{
+    $user = require_login();
+    $body = read_json_body();
+    $roomId = filter_var($body['room_id'] ?? null, FILTER_VALIDATE_INT);
+    $date = body_string($body, 'date');
+    $start = body_string($body, 'start');
+    $end = body_string($body, 'end');
+    if (!$roomId || !reservation_valid_date($date) || !reservation_valid_time($start) || !reservation_valid_time($end) || $end <= $start) json_error('Patikrinkite pasirinktą kambarį, datą ir laiką.');
+    $pdo = getDbConnection();
+    $room = $pdo->prepare('SELECT 1 FROM kambariai WHERE kambario_id = ? AND busena = \'aktyvus\'');
+    $room->execute([$roomId]);
+    if (!$room->fetchColumn()) json_error('Pasirinktas kambarys nerastas arba neaktyvus.', 404);
+    $check = $pdo->prepare("SELECT 1 FROM pranesimu_prenumeratos WHERE vartotojo_id = ? AND kambario_id = ? AND data = ? AND pradzios_laikas = ? AND pabaigos_laikas = ? AND statusas = 'aktyvi'");
+    $check->execute([$user['id'], $roomId, $date, $start . ':00', $end . ':00']);
+    if (!$check->fetchColumn()) {
+        $insert = $pdo->prepare("INSERT INTO pranesimu_prenumeratos (vartotojo_id, kambario_id, data, pradzios_laikas, pabaigos_laikas, statusas) VALUES (?, ?, ?, ?, ?, 'aktyvi')");
+        $insert->execute([$user['id'], $roomId, $date, $start . ':00', $end . ':00']);
+    }
+    json_response(['ok' => true, 'message' => 'Pranešime el. paštu, jei šis laikas atsilaisvins.'], 201);
 }
