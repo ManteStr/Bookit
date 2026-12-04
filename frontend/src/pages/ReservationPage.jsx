@@ -245,7 +245,12 @@ export default function ReservationPage() {
               <button
                 type="button"
                 className="confirmation-back-button"
-                onClick={() => navigate('/kalendorius')}
+                onClick={() => navigate('/kalendorius', {
+                  state: {
+                    roomId: selectedRoom?.id ?? roomId,
+                    date: form.date,
+                  },
+                })}
               >
                 GRĮŽTI Į KALENDORIŲ
               </button>

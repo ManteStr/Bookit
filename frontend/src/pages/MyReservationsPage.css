@@ -198,3 +198,125 @@
   border-radius: 10px;
   background: var(--white);
 }
+
+
+/* Styled reservation cancellation confirmation */
+.reservation-cancel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(35, 29, 25, .48);
+  backdrop-filter: blur(3px);
+}
+
+.reservation-cancel-dialog {
+  width: min(100%, 430px);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--text);
+  box-shadow: 0 22px 70px rgba(35, 29, 25, .24);
+  text-align: center;
+  animation: reservation-cancel-appear .16s ease-out;
+}
+
+.reservation-cancel-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 13px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(217, 132, 52, .14);
+  color: var(--orange-dark);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.reservation-cancel-dialog h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
+.reservation-cancel-dialog > p {
+  margin: 10px 0 17px;
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.5;
+}
+
+.reservation-cancel-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg);
+  font-size: .88rem;
+}
+
+.reservation-cancel-details span {
+  color: var(--muted);
+}
+
+.reservation-cancel-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.reservation-cancel-actions button {
+  min-height: 42px;
+  padding: 9px 17px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.reservation-cancel-keep {
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+}
+
+.reservation-cancel-keep:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.reservation-cancel-confirm {
+  border: 1.5px solid var(--orange);
+  background: var(--orange);
+  color: var(--white);
+}
+
+.reservation-cancel-confirm:hover:not(:disabled) {
+  border-color: var(--orange-dark);
+  background: var(--orange-dark);
+}
+
+.reservation-cancel-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@keyframes reservation-cancel-appear {
+  from { opacity: 0; transform: translateY(7px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 420px) {
+  .reservation-cancel-dialog { padding: 23px 18px; }
+  .reservation-cancel-actions { flex-direction: column-reverse; }
+  .reservation-cancel-actions button { width: 100%; }
+}

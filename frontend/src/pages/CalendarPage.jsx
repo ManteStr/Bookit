@@ -65,13 +65,13 @@ function timeToMinutes(value) {
   return hours * 60 + minutes
 }
 
-function getDateFromNavigation(requestedDate) {
+function getDateFromNavigation(requestedDate, allowPast = false) {
   const today = todayStart()
   if (requestedDate) {
     const parsedDate = new Date(`${requestedDate}T12:00:00`)
     if (!Number.isNaN(parsedDate.getTime())) {
       const requested = startOfWeek(parsedDate)
-      return requested < today ? today : requested
+      return !allowPast && requested < today ? today : requested
     }
   }
   return today
@@ -85,17 +85,18 @@ export default function CalendarPage() {
 
   if (loading) return null
   if (!user) return <RestrictedDialog onClose={closeDialog} />
-  return <Calendar />
+  return <Calendar isAdmin={Boolean(user.is_admin)} />
 }
 
-function Calendar() {
+function Calendar({ isAdmin = false }) {
   const navigate = useNavigate()
   const location = useLocation()
 
   // Read only the navigation values we need.
   const locationKey = location.key
-  const navigationRoomId = location.state?.roomId
-  const navigationDate = location.state?.date
+  const searchParams = new URLSearchParams(location.search)
+  const navigationRoomId = location.state?.roomId ?? searchParams.get('room_id')
+  const navigationDate = location.state?.date ?? searchParams.get('date')
 
   const {
     data,
@@ -109,8 +110,8 @@ function Calendar() {
 
   // Calculate the initial week for the current navigation.
   const navigationWeekStart = useMemo(
-  () => getDateFromNavigation(navigationDate),
-  [navigationDate]
+  () => getDateFromNavigation(navigationDate, isAdmin),
+  [navigationDate, isAdmin]
 )
 
   // Manual room selection overrides the room passed through navigation.
@@ -294,7 +295,7 @@ function Calendar() {
 
     setWeekOverride({
       locationKey,
-      date: nextDate < today ? today : nextDate,
+      date: !isAdmin && nextDate < today ? today : nextDate,
     })
   }
 
@@ -373,7 +374,7 @@ function Calendar() {
               type="button"
               className="calendar-arrow"
               onClick={() => moveCalendar(-1)}
-              disabled={weekStart <= todayStart()}
+              disabled={!isAdmin && weekStart <= todayStart()}
               aria-label={
                 view === 'day'
                   ? 'Ankstesnė diena'

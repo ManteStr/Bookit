@@ -58,6 +58,7 @@ export default function MyReservationsPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('visi')
   const [busyId, setBusyId] = useState(null)
+  const [reservationToCancel, setReservationToCancel] = useState(null)
   const toast = useToast()
 
   const reservations = data?.rezervacijos || []
@@ -86,8 +87,6 @@ export default function MyReservationsPage() {
   }, [reservations, search, statusFilter])
 
   async function cancelReservation(item) {
-    if (!window.confirm('Ar tikrai norite atšaukti šią rezervaciją?')) return
-
     setBusyId(`r${item.id}`)
 
     try {
@@ -96,6 +95,7 @@ export default function MyReservationsPage() {
       })
 
       toast.success('Rezervacija atšaukta.')
+      setReservationToCancel(null)
       reload()
     } catch (err) {
       toast.error(err.message)
@@ -261,7 +261,7 @@ export default function MyReservationsPage() {
                       type="button"
                       className="my-reservations-cancel"
                       disabled={busyId === `r${item.id}`}
-                      onClick={() => cancelReservation(item)}
+                      onClick={() => setReservationToCancel(item)}
                     >
                       {busyId === `r${item.id}` ? 'Atšaukiama…' : 'Atšaukti'}
                     </button>
@@ -286,6 +286,55 @@ export default function MyReservationsPage() {
       <p className="my-reservations-count">
         Rodoma {filtered.length} iš {reservations.length} rezervacijų.
       </p>
+
+      {reservationToCancel && (
+        <div
+          className="reservation-cancel-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !busyId) {
+              setReservationToCancel(null)
+            }
+          }}
+        >
+          <div
+            className="reservation-cancel-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reservation-cancel-title"
+            aria-describedby="reservation-cancel-description"
+          >
+            <div className="reservation-cancel-icon" aria-hidden="true">!</div>
+            <h2 id="reservation-cancel-title">Atšaukti rezervaciją?</h2>
+            <p id="reservation-cancel-description">
+              Ar tikrai norite atšaukti šią rezervaciją? Šio veiksmo negalėsite atšaukti.
+            </p>
+            <div className="reservation-cancel-details">
+              <strong>{reservationToCancel.kambarys || reservationToCancel.kambario_nr || 'Kambarys'}</strong>
+              <span>
+                {formatDate(reservationToCancel.data)} · {formatTime(reservationToCancel.pradzios_laikas)}–{formatTime(reservationToCancel.pabaigos_laikas)}
+              </span>
+            </div>
+            <div className="reservation-cancel-actions">
+              <button
+                type="button"
+                className="reservation-cancel-keep"
+                disabled={busyId === `r${reservationToCancel.id}`}
+                onClick={() => setReservationToCancel(null)}
+              >
+                Grįžti
+              </button>
+              <button
+                type="button"
+                className="reservation-cancel-confirm"
+                disabled={busyId === `r${reservationToCancel.id}`}
+                onClick={() => cancelReservation(reservationToCancel)}
+              >
+                {busyId === `r${reservationToCancel.id}` ? 'Atšaukiama…' : 'Taip, atšaukti'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {subscriptions.length > 0 && (
         <div className="my-reservations-subs">
