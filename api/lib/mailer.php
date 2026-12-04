@@ -50,7 +50,7 @@ function bookit_frontend_url(): string
 function bookit_notify_freed_slot(PDO $pdo, int $roomId, string $date, string $start, string $end): void
 {
     $stmt = $pdo->prepare(
-        "SELECT p.prenumeratos_id, p.pradzios_laikas, p.pabaigos_laikas,
+        "SELECT p.prenumeratos_id, p.kambario_id, p.data, p.pradzios_laikas, p.pabaigos_laikas,
                 v.el_pastas, v.vardas, k.pavadinimas AS kambarys, k.kambario_nr,
                 b.pavadinimas AS biblioteka
            FROM pranesimu_prenumeratos p
@@ -66,8 +66,10 @@ function bookit_notify_freed_slot(PDO $pdo, int $roomId, string $date, string $s
         try {
             $when = htmlspecialchars($date . ' ' . substr((string)$row['pradzios_laikas'],0,5) . '–' . substr((string)$row['pabaigos_laikas'],0,5), ENT_QUOTES, 'UTF-8');
             $room = htmlspecialchars((string)$row['kambarys'] . ' ' . (string)$row['kambario_nr'], ENT_QUOTES, 'UTF-8');
-            $html = '<p>Sveiki, ' . htmlspecialchars((string)$row['vardas'], ENT_QUOTES, 'UTF-8') . '!</p><p>Jūsų stebėtas laikas gali būti atsilaisvinęs:</p><p><strong>' . $room . '</strong><br>' . $when . '</p><p><a href="' . htmlspecialchars(bookit_frontend_url() . '/kalendorius', ENT_QUOTES, 'UTF-8') . '">Atidaryti BookIT</a></p>';
-            bookit_send_email((string)$row['el_pastas'], (string)$row['vardas'], 'BookIT: kambarys gali būti atsilaisvinęs', $html, 'Jūsų stebėtas kambario laikas gali būti atsilaisvinęs: ' . $when . '.');
+            $calendarUrl = bookit_frontend_url() . '/kalendorius?room_id=' . rawurlencode((string)$row['kambario_id']) . '&date=' . rawurlencode((string)$row['data']);
+            $safeCalendarUrl = htmlspecialchars($calendarUrl, ENT_QUOTES, 'UTF-8');
+            $html = '<p>Sveiki, ' . htmlspecialchars((string)$row['vardas'], ENT_QUOTES, 'UTF-8') . '!</p><p>Jūsų norima rezervacija gali būti atsilaisvinusi:</p><p><strong>' . $room . '</strong><br>' . $when . '</p><p><a href="' . $safeCalendarUrl . '">Atidaryti šio kambario kalendorių</a></p>';
+            bookit_send_email((string)$row['el_pastas'], (string)$row['vardas'], 'BookIT: kambarys gali būti atsilaisvinęs', $html, 'Jūsų stebėtas kambario laikas gali būti atsilaisvinęs: ' . $when . '. Atidaryti šio kambario kalendorių: ' . $calendarUrl);
             $update = $pdo->prepare("UPDATE pranesimu_prenumeratos SET statusas = 'issiusta' WHERE prenumeratos_id = ? AND statusas = 'aktyvi'");
             $update->execute([$id]);
         } catch (Throwable $e) {
