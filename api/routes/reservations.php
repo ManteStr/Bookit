@@ -35,7 +35,7 @@ function route_reservations_list(): never
 
     $stmt = getDbConnection()->prepare(
         "SELECT r.rezervacijos_id, r.kambario_id, r.data, r.pradzios_laikas, r.pabaigos_laikas,
-                r.busena, r.pastaba, r.vartotojo_id, v.vardas, v.pavarde
+                r.busena, r.pastaba, r.galioja_iki, r.vartotojo_id, v.vardas, v.pavarde
            FROM rezervacijos r
            JOIN vartotojai v ON v.vartotojo_id = r.vartotojo_id
           WHERE r.kambario_id = ? AND r.data BETWEEN ? AND ?
@@ -55,6 +55,7 @@ function route_reservations_list(): never
             'title' => 'Rezervuota',
             'status' => $row['busena'],
             'note' => $row['pastaba'] ?? '',
+            'expiresAt' => $row['galioja_iki'] ?? null,
             'isMine' => $user !== null && (int) $row['vartotojo_id'] === $user['id'],
         ];
     }
