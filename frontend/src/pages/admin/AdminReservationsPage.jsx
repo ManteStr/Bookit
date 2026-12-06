@@ -17,7 +17,7 @@ const STATUS_LABELS = {
 function formatDate(value) {
   if (!value) return '—'
   const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/)
-  return match ? `${match[3]}-${match[2]}-${match[1]}` : value
+  return match ? `${match[1]}-${match[2]}-${match[3]}` : String(value).slice(0, 10)
 }
 
 function formatTime(value) {
@@ -130,7 +130,6 @@ export default function AdminReservationsPage() {
         <table className="admin-table admin-reservations-table">
           <thead>
             <tr>
-              <th>Nr.</th>
               <th>Vartotojas</th>
               <th>El. paštas</th>
               <th>Kambarys</th>
@@ -146,7 +145,6 @@ export default function AdminReservationsPage() {
           <tbody>
             {filtered.map((item) => (
               <tr key={item.id}>
-                <td>{item.id}</td>
                 <td>{[item.vardas, item.pavarde].filter(Boolean).join(' ') || '—'}</td>
                 <td>{item.el_pastas || '—'}</td>
                 <td>{item.kambarys || '—'}{item.kambario_nr ? `, ${item.kambario_nr}` : ''}</td>
@@ -171,7 +169,7 @@ export default function AdminReservationsPage() {
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={11} className="admin-status">
+                <td colSpan={10} className="admin-status">
                   {reservations.length === 0 ? 'Rezervacijų dar nėra.' : 'Pagal pasirinktus kriterijus rezervacijų nerasta.'}
                 </td>
               </tr>

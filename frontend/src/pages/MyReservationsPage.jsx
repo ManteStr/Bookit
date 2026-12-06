@@ -62,7 +62,6 @@ export default function MyReservationsPage() {
   const toast = useToast()
 
   const reservations = data?.rezervacijos || []
-  const subscriptions = data?.prenumeratos || []
 
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('lt')
@@ -72,7 +71,6 @@ export default function MyReservationsPage() {
       const matchesStatus = statusFilter === 'visi' || status === statusFilter
 
       const searchable = [
-        item.id,
         item.kambarys,
         item.kambario_nr,
         item.biblioteka,
@@ -104,22 +102,6 @@ export default function MyReservationsPage() {
     }
   }
 
-  async function removeSubscription(item) {
-    setBusyId(`p${item.id}`)
-
-    try {
-      await api.post('reservations/unsubscribe', {
-        id: item.id,
-      })
-
-      toast.success('Pranešimas atšauktas.')
-      reload()
-    } catch (err) {
-      toast.error(err.message)
-    } finally {
-      setBusyId(null)
-    }
-  }
 
   if (loading) {
     return (
@@ -197,7 +179,6 @@ export default function MyReservationsPage() {
         <table className="my-reservations-table">
           <thead>
             <tr>
-              <th>Nr.</th>
               <th>Kambarys</th>
               <th>Biblioteka</th>
               <th>Data</th>
@@ -212,7 +193,6 @@ export default function MyReservationsPage() {
           <tbody>
             {filtered.map((item) => (
               <tr key={item.id}>
-                <td>{item.id}</td>
 
                 <td>
                   {item.kambarys || '—'}
@@ -336,34 +316,7 @@ export default function MyReservationsPage() {
         </div>
       )}
 
-      {subscriptions.length > 0 && (
-        <div className="my-reservations-subs">
-          <h2>Laukiu, kol atsilaisvins</h2>
 
-          <ul>
-            {subscriptions.map((item) => (
-              <li key={item.id}>
-                <span>
-                  {item.kambarys.pavadinimas}, {item.kambarys.nr}
-                  {' · '}
-                  {formatDate(item.data)}
-                  {' · '}
-                  {item.nuo}–{item.iki}
-                </span>
-
-                <button
-                  type="button"
-                  className="my-reservations-cancel"
-                  disabled={busyId === `p${item.id}`}
-                  onClick={() => removeSubscription(item)}
-                >
-                  {busyId === `p${item.id}` ? 'Atšaukiama…' : 'Atsisakyti'}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </section>
   )
 }

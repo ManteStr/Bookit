@@ -11,6 +11,7 @@ import ConfirmPage from './pages/ConfirmPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import MapPage from './pages/MapPage.jsx'
 import MyReservationsPage from './pages/MyReservationsPage.jsx'
+import NotificationReservationsPage from './pages/NotificationReservationsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/rezervuoti" element={<ReservationPage />} />
         <Route path="/patvirtinti" element={<ConfirmPage />} />
         <Route path="/mano-rezervacijos" element={<MyReservationsPage />} />
+        <Route path="/pranesimu-rezervacijos" element={<NotificationReservationsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/admin" element={<AdminLayout />}>

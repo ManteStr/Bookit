@@ -1,0 +1,109 @@
+.notification-reservations {
+  width: 100%;
+}
+
+.notification-reservations h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.8rem;
+}
+
+.notification-reservations-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.notification-reservations-head p {
+  margin: 7px 0 0;
+  color: var(--muted);
+}
+
+.notification-reservations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notification-reservation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.notification-reservation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.notification-reservation-info strong {
+  overflow-wrap: anywhere;
+}
+
+.notification-reservation-info span {
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.notification-reservations-empty,
+.notification-reservations-status {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--muted);
+  text-align: center;
+}
+
+.notification-reservations-error {
+  color: #a33;
+}
+
+.notification-reservations-count {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+@media (max-width: 560px) {
+  .notification-reservations-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .notification-reservation-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.notification-reservation-remove {
+  flex: 0 0 auto;
+  padding: 7px 15px;
+  border: 1.5px solid var(--orange);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--orange-dark);
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notification-reservation-remove:hover:not(:disabled) {
+  background: var(--orange);
+  color: var(--white);
+}
+
+.notification-reservation-remove:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}

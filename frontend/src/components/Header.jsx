@@ -96,6 +96,9 @@ export function Header() {
                   <Link to="/mano-rezervacijos" onClick={closeProfile}>
                     Mano rezervacijos
                   </Link>
+                  <Link to="/pranesimu-rezervacijos" onClick={closeProfile}>
+                    Pranešimų rezervacijos
+                  </Link>
                   {user.is_admin && (
                     <Link to="/admin" onClick={closeProfile}>
                       Administravimas

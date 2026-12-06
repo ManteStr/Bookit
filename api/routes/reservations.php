@@ -132,6 +132,14 @@ function route_reservations_create(): never
         $safeTime = htmlspecialchars($start . '–' . $end, ENT_QUOTES, 'UTF-8');
         $html = '<p>Sveiki, ' . $safeName . '!</p><p>Gavome jūsų BookIT rezervacijos prašymą:</p><p><strong>' . $safeRoom . '</strong><br>' . $safeDate . ', ' . $safeTime . '</p><p>Rezervacija bus laikoma 5 valandas. Patvirtinkite ją paspaudę žemiau:</p><p><a href="' . htmlspecialchars($confirmUrl, ENT_QUOTES, 'UTF-8') . '">Patvirtinti rezervaciją</a></p>';
         bookit_send_email((string)$recipient['el_pastas'], (string)$recipient['vardas'], 'BookIT – patvirtinkite rezervaciją', $html, 'Patvirtinkite BookIT rezervaciją per 5 valandas: ' . $confirmUrl);
+
+        // The user no longer needs notifications for a time they have just booked.
+        $clearSubscriptions = $pdo->prepare(
+            "DELETE FROM pranesimu_prenumeratos
+              WHERE vartotojo_id = ? AND kambario_id = ? AND data = ? AND statusas = 'aktyvi'
+                AND pradzios_laikas < ? AND pabaigos_laikas > ?"
+        );
+        $clearSubscriptions->execute([$user['id'], $roomId, $date, $end . ':00', $start . ':00']);
         $pdo->commit();
         json_response(['ok' => true, 'reservation_id' => $id, 'message' => 'Rezervacijos patvirtinimo nuoroda išsiųsta el. paštu.'], 201);
     } catch (Throwable $e) {
@@ -193,7 +201,43 @@ function route_reservations_mine(): never
         ];
     }
 
-    json_response(['ok' => true, 'rezervacijos' => $reservations]);
+    // Remove expired requests and requests for slots the user has since booked.
+    $pdo = getDbConnection();
+    $pdo->prepare("DELETE FROM pranesimu_prenumeratos WHERE vartotojo_id = ? AND statusas = 'aktyvi' AND data < CURDATE()")
+        ->execute([$user['id']]);
+    $pdo->prepare(
+        "DELETE p FROM pranesimu_prenumeratos p
+          INNER JOIN rezervacijos r ON r.vartotojo_id = p.vartotojo_id
+            AND r.kambario_id = p.kambario_id AND r.data = p.data
+            AND r.pradzios_laikas < p.pabaigos_laikas AND r.pabaigos_laikas > p.pradzios_laikas
+         WHERE p.vartotojo_id = ? AND p.statusas = 'aktyvi'
+           AND LOWER(r.busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')"
+    )->execute([$user['id']]);
+
+    $subStmt = $pdo->prepare(
+        "SELECT p.prenumeratos_id, p.data, p.pradzios_laikas, p.pabaigos_laikas,
+                k.pavadinimas AS kambario_pavadinimas, k.kambario_nr
+           FROM pranesimu_prenumeratos p
+           JOIN kambariai k ON k.kambario_id = p.kambario_id
+          WHERE p.vartotojo_id = ? AND p.statusas = 'aktyvi' AND p.data >= CURDATE()
+          ORDER BY p.data, p.pradzios_laikas"
+    );
+    $subStmt->execute([$user['id']]);
+    $subscriptions = [];
+    foreach ($subStmt as $row) {
+        $subscriptions[] = [
+            'id' => (int) $row['prenumeratos_id'],
+            'data' => $row['data'],
+            'nuo' => substr((string) $row['pradzios_laikas'], 0, 5),
+            'iki' => substr((string) $row['pabaigos_laikas'], 0, 5),
+            'kambarys' => [
+                'pavadinimas' => $row['kambario_pavadinimas'],
+                'nr' => $row['kambario_nr'],
+            ],
+        ];
+    }
+
+    json_response(['ok' => true, 'rezervacijos' => $reservations, 'prenumeratos' => $subscriptions]);
 }
 
 
@@ -238,4 +282,22 @@ function route_reservations_subscribe(): never
         $insert->execute([$user['id'], $roomId, $date, $start . ':00', $end . ':00']);
     }
     json_response(['ok' => true, 'message' => 'Pranešime el. paštu, jei šis laikas atsilaisvins.'], 201);
+}
+
+
+/** Pašalina prisijungusio vartotojo laukimo pranešimo prenumeratą. */
+function route_reservations_unsubscribe(): never
+{
+    $user = require_login();
+    $body = read_json_body();
+    $id = filter_var($body['id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$id) json_error('Nurodykite pranešimo prenumeratą.');
+
+    $stmt = getDbConnection()->prepare(
+        "DELETE FROM pranesimu_prenumeratos WHERE prenumeratos_id = ? AND vartotojo_id = ? AND statusas = 'aktyvi'"
+    );
+    $stmt->execute([$id, $user['id']]);
+    if ($stmt->rowCount() !== 1) json_error('Pranešimo prenumerata nerasta arba jau pašalinta.', 404);
+
+    json_response(['ok' => true, 'message' => 'Pranešimo prenumerata pašalinta.']);
 }
