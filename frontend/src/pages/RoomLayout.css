@@ -1,0 +1,32 @@
+/* Kambario išdėstymo maketas: rudas fonas (stalai/kėdės yra šviesūs). */
+/* Tėvinis peržiūros langas išlaiko savo matmenis; pats maketas gali būti didesnis. */
+.room-layout {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 340px;
+  height: max-content;
+  width: max-content;
+  min-width: 100%;
+  padding: 16px;
+  background: var(--brown);
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+}
+
+.room-layout img {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: initial;
+}
+
+.room-layout p {
+  margin: 0;
+  max-width: 220px;
+  font-size: 0.95rem;
+}

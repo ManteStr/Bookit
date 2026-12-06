@@ -58,7 +58,13 @@ export default function MapPage() {
   }
 
   if (selectedRoom) {
-    return <Navigate to={`/kambariai/${selectedRoom.id}`} replace />
+    return (
+      <Navigate
+        to={`/kambariai/${selectedRoom.id}`}
+        replace
+        state={{ from: '/zemelapis' }}
+      />
+    )
   }
 
   if (!library) {

@@ -470,3 +470,48 @@ function route_admin_reservations_list(): never
 
     json_response(['ok' => true, 'rezervacijos' => $reservations]);
 }
+
+
+/** Administratorius gali atšaukti bet kurio vartotojo rezervaciją. */
+function route_admin_reservations_cancel(): never
+{
+    require_admin();
+    $body = read_json_body();
+    $id = filter_var($body['reservation_id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$id) json_error('Nurodykite rezervaciją.');
+    $reason = trim(body_string($body, 'priezastis'));
+    if (mb_strlen($reason) < 3) json_error('Nurodykite atšaukimo priežastį (bent 3 simboliai).');
+    if (mb_strlen($reason) > 255) json_error('Atšaukimo priežastis per ilga.');
+
+    $pdo = getDbConnection();
+    $stmt = $pdo->prepare(
+        "SELECT kambario_id, data, pradzios_laikas, pabaigos_laikas, busena
+           FROM rezervacijos WHERE rezervacijos_id = ? LIMIT 1"
+    );
+    $stmt->execute([$id]);
+    $reservation = $stmt->fetch();
+    if (!$reservation) json_error('Rezervacija nerasta.', 404);
+
+    if (in_array(mb_strtolower((string)$reservation['busena']), ['atsaukta', 'atšaukta', 'cancelled', 'canceled'], true)) {
+        json_error('Ši rezervacija jau atšaukta.', 409);
+    }
+
+    $update = $pdo->prepare(
+        "UPDATE rezervacijos
+            SET busena = 'atsaukta', patvirtinimo_zetonas = NULL, galioja_iki = NULL
+          WHERE rezervacijos_id = ?"
+    );
+    $update->execute([$id]);
+
+    if ($update->rowCount() === 1) {
+        bookit_notify_freed_slot(
+            $pdo,
+            (int)$reservation['kambario_id'],
+            (string)$reservation['data'],
+            (string)$reservation['pradzios_laikas'],
+            (string)$reservation['pabaigos_laikas']
+        );
+    }
+
+    json_response(['ok' => true, 'message' => 'Rezervacija atšaukta.']);
+}

@@ -43,6 +43,7 @@ $routes = [
     'POST admin/libraries/map'    => 'route_admin_libraries_map',
     'GET admin/users'             => 'route_admin_users_list',
     'GET admin/reservations'      => 'route_admin_reservations_list',
+    'POST admin/reservations/cancel' => 'route_admin_reservations_cancel',
     'POST admin/users/update'     => 'route_admin_users_update',
     'POST admin/users/create'     => 'route_admin_users_create',
 ];

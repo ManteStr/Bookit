@@ -151,7 +151,7 @@ export function BlockModal({ block, room, onClose, onChanged }) {
           <p>Ar tikrai norite atšaukti šią rezervaciją?</p>
           {needsReason && (
             <div className="rv-field">
-              <label htmlFor="rv-reason">Atšaukimo priežastis (bus išsiųsta vartotojui)</label>
+              <label htmlFor="rv-reason">Atšaukimo priežastis</label>
               <textarea id="rv-reason" rows={2} maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} />
             </div>
           )}

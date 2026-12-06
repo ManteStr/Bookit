@@ -74,8 +74,8 @@ export default function AdminReservationsPage() {
     setSaving(true)
     setFormError('')
     try {
-      await api.post('reservations/cancel', { reservation_id: target.id, priezastis: reason.trim() })
-      toast.success('Rezervacija atšaukta, vartotojas informuotas el. paštu.')
+      await api.post('admin/reservations/cancel', { reservation_id: target.id, priezastis: reason.trim() })
+      toast.success('Rezervacija atšaukta.')
       setTarget(null)
       reload()
     } catch (err) {
@@ -161,7 +161,7 @@ export default function AdminReservationsPage() {
                 </td>
                 <td>{formatDate(item.sukurimo_data)}</td>
                 <td className="cell-actions">
-                  {item.galima_atsaukti && (
+                  {!['atsaukta', 'atšaukta', 'cancelled', 'canceled'].includes(String(item.busena || '').toLocaleLowerCase('lt')) && (
                     <button type="button" className="btn-link" onClick={() => startCancel(item)}>
                       Atšaukti
                     </button>
@@ -190,7 +190,7 @@ export default function AdminReservationsPage() {
               {[target.vardas, target.pavarde].filter(Boolean).join(' ')} ({target.el_pastas})
             </p>
             <div className="af-field">
-              <label htmlFor="cancel-reason">Atšaukimo priežastis (bus išsiųsta vartotojui)</label>
+              <label htmlFor="cancel-reason">Atšaukimo priežastis</label>
               <textarea id="cancel-reason" className="admin-reason" rows={3} maxLength={255} value={reason} onChange={(event) => setReason(event.target.value)} />
             </div>
             {formError && <p className="af-form-error">{formError}</p>}

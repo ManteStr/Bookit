@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
 import './NavTabs.css'
 
@@ -11,6 +11,12 @@ const TABS = [
 
 export function NavTabs() {
   const { user } = useAuth()
+  const location = useLocation()
+
+  // Room details keep the navigation section that the visitor came from.
+  const roomDetailSource = location.pathname.startsWith('/kambariai/')
+    ? location.state?.from
+    : null
 
   return (
     <nav className="tabs" aria-label="Skyriai">
@@ -19,11 +25,19 @@ export function NavTabs() {
           <NavLink
             key={tab.to}
             to={tab.to}
-            className={({ isActive }) =>
-              ['tab', isActive ? 'tab-active' : '', isActive && tab.restricted && !user ? 'tab-restricted' : '']
+            className={({ isActive }) => {
+              const selected = roomDetailSource
+                ? tab.to === roomDetailSource
+                : isActive
+
+              return [
+                'tab',
+                selected ? 'tab-active' : '',
+                selected && tab.restricted && !user ? 'tab-restricted' : '',
+              ]
                 .filter(Boolean)
                 .join(' ')
-            }
+            }}
           >
             {tab.label}
           </NavLink>

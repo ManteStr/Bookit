@@ -112,7 +112,7 @@ export default function RoomDetailPage() {
               Nuotrauka
             </button>
           </div>
-          <div className="room-detail-photo">
+          <div className={`room-detail-photo ${visualMode === 'layout' ? 'is-layout' : 'is-photo'}`}>
             {visualMode === 'layout'
               ? <RoomLayout room={room} />
               : <RoomPhoto room={room} />}

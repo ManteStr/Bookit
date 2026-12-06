@@ -1,7 +1,191 @@
-/* Administratoriaus rezervacijų puslapio papildomi stiliai */
-.badge-pending { background: var(--peach); color: #8a4a1f; }
-.admin-reservation-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
-.admin-reservation-filters .admin-search { flex: 1; min-width: 220px; }
-.admin-reservation-filters .admin-search input { width: 100%; margin-bottom: 0; }
-.admin-reservation-filters select { min-height: 42px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--white); }
-.admin-reason { width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; resize: vertical; }
+
+/* ADMINISTRATORIAUS REZERVACIJŲ PUSLAPIS */
+
+/* Status badges */
+.badge-pending {
+  background: var(--peach);
+  color: #8a4a1f;
+}
+
+/* SEARCH AND FILTERS */
+.admin-reservation-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.admin-reservation-filters .admin-search {
+  flex: 1;
+  min-width: 220px;
+}
+
+.admin-reservation-filters .admin-search input {
+  width: 100%;
+  margin-bottom: 0;
+  box-sizing: border-box;
+}
+
+.admin-reservation-filters select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+/* TABLE CONTAINER */
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  border-radius: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* RESERVATIONS TABLE */
+.admin-reservations-table {
+  width: 100%;
+  min-width: 1320px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* COLUMN WIDTHS */
+.admin-reservations-table th:nth-child(1),
+.admin-reservations-table td:nth-child(1) {
+  width: 55px;
+}
+
+.admin-reservations-table th:nth-child(2),
+.admin-reservations-table td:nth-child(2) {
+  width: 140px;
+}
+
+.admin-reservations-table th:nth-child(3),
+.admin-reservations-table td:nth-child(3) {
+  width: 210px;
+}
+
+.admin-reservations-table th:nth-child(4),
+.admin-reservations-table td:nth-child(4) {
+  width: 155px;
+}
+
+.admin-reservations-table th:nth-child(5),
+.admin-reservations-table td:nth-child(5) {
+  width: 145px;
+}
+
+.admin-reservations-table th:nth-child(6),
+.admin-reservations-table td:nth-child(6) {
+  width: 105px;
+}
+
+.admin-reservations-table th:nth-child(7),
+.admin-reservations-table td:nth-child(7) {
+  width: 115px;
+}
+
+.admin-reservations-table th:nth-child(8),
+.admin-reservations-table td:nth-child(8) {
+  width: 150px;
+}
+
+.admin-reservations-table th:nth-child(9),
+.admin-reservations-table td:nth-child(9) {
+  width: 140px;
+}
+
+.admin-reservations-table th:nth-child(10),
+.admin-reservations-table td:nth-child(10) {
+  width: 105px;
+}
+
+.admin-reservations-table th:nth-child(11),
+.admin-reservations-table td:nth-child(11) {
+  width: 100px;
+}
+
+/* CELL CONTENT */
+.admin-reservations-table th,
+.admin-reservations-table td {
+  box-sizing: border-box;
+  padding: 14px 12px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.admin-reservations-table th {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.admin-reservations-table td {
+  line-height: 1.45;
+}
+
+/* Keep reservation times together */
+.admin-reservations-table .admin-reservation-time {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Reservation notes */
+.admin-reservations-table .admin-reservation-note {
+  overflow-wrap: anywhere;
+}
+
+/* STATUS BADGES */
+.admin-reservations-table .badge {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* ACTION BUTTON */
+.admin-reservations-table .cell-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.admin-reservations-table .cell-actions .btn-link {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 6px 4px;
+}
+
+/* CANCELLATION REASON */
+.admin-reason {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+
+/* TABLE FOOTER */
+.admin-note {
+  margin-top: 12px;
+}
+
+/* SMALLER SCREENS */
+@media (max-width: 760px) {
+  .admin-reservation-filters {
+    flex-direction: column;
+  }
+
+  .admin-reservation-filters .admin-search {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin-reservation-filters select {
+    width: 100%;
+  }
+}
