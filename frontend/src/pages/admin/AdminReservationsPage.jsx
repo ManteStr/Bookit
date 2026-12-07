@@ -40,7 +40,8 @@ export default function AdminReservationsPage() {
   const [formError, setFormError] = useState('')
   const toast = useToast()
 
-  const reservations = data?.rezervacijos || []
+  const EMPTY_RESERVATIONS = []
+  const reservations = data?.reservations || EMPTY_RESERVATIONS
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('lt')
     return reservations.filter((item) => {

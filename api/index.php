@@ -30,6 +30,7 @@ $routes = [
     'GET rooms'          => 'route_rooms_list',
     'GET reservations'          => 'route_reservations_list',
     'GET reservations/mine'     => 'route_reservations_mine',
+    'GET reservations/subscriptions' => 'route_reservations_subscriptions',
     'POST reservations/create' => 'route_reservations_create',
     'POST reservations/cancel' => 'route_reservations_cancel',
     'POST reservations/confirm' => 'route_reservations_confirm',

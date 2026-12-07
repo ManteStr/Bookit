@@ -43,7 +43,7 @@ export default function ConfirmPage() {
 
   return (
     <div className="rv-confirm-card rv-ok">
-      <h1>{result.jau_patvirtinta ? 'Rezervacija jau patvirtinta' : 'Rezervacija patvirtinta!'}</h1>
+      <h1>Rezervacija patvirtinta!</h1>
       <p>
         <strong>{result.kambarys}</strong>
         <br />

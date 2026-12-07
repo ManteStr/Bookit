@@ -11,7 +11,7 @@ function formatDate(value) {
 }
 
 export default function NotificationReservationsPage() {
-  const { data, loading, error, reload } = useApiGet('reservations/mine')
+  const { data, loading, error, reload } = useApiGet('reservations/subscriptions')
   const [busyId, setBusyId] = useState(null)
   const toast = useToast()
   const subscriptions = data?.prenumeratos || []

@@ -78,7 +78,12 @@ function route_reservations_create(): never
     if (!reservation_valid_time($start) || !reservation_valid_time($end) || $end <= $start) {
         json_error('Patikrinkite rezervacijos pradžios ir pabaigos laiką.');
     }
-    if ($start < '08:00' || $end > '16:00' || (substr($start, 3, 2) % 15) !== 0 || (substr($end, 3, 2) % 15) !== 0) {
+    if (
+    $start < '08:00' ||
+    $end > '16:00' ||
+    ((int) substr($start, 3, 2) % 15) !== 0 ||
+    ((int) substr($end, 3, 2) % 15) !== 0
+) {
         json_error('Rezervuoti galima nuo 08:00 iki 16:00, 15 minučių intervalais.');
     }
     if ($date < date('Y-m-d')) {
@@ -156,16 +161,95 @@ function route_reservations_cancel(): never
     if (!$id) json_error('Nurodykite rezervaciją.');
 
     $pdo = getDbConnection();
-    $slotStmt = $pdo->prepare("SELECT kambario_id, data, pradzios_laikas, pabaigos_laikas FROM rezervacijos WHERE rezervacijos_id = ? AND vartotojo_id = ? AND LOWER(busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')");
+    $slotStmt = $pdo->prepare(
+        "SELECT kambario_id, data, pradzios_laikas, pabaigos_laikas,
+                (TIMESTAMP(data, pabaigos_laikas) > NOW()) AS dar_nepasibaige
+           FROM rezervacijos
+          WHERE rezervacijos_id = ? AND vartotojo_id = ?
+            AND LOWER(busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')"
+    );
     $slotStmt->execute([$id, $user['id']]);
     $slot = $slotStmt->fetch();
     if (!$slot) json_error('Rezervacija nerasta arba jos atšaukti negalite.', 404);
-    $stmt = $pdo->prepare("UPDATE rezervacijos SET busena = 'atsaukta', patvirtinimo_zetonas = NULL WHERE rezervacijos_id = ? AND vartotojo_id = ?");
+    if ((int) $slot['dar_nepasibaige'] !== 1) {
+        json_error('Pasibaigusios rezervacijos atšaukti nebegalima.', 409);
+    }
+
+    // Pakartotinis laiko patikrinimas UPDATE užklausoje apsaugo nuo lenktynės,
+    // jei rezervacijos pabaigos laikas praeina tarp SELECT ir UPDATE.
+    $stmt = $pdo->prepare(
+        "UPDATE rezervacijos
+            SET busena = 'atsaukta', patvirtinimo_zetonas = NULL
+          WHERE rezervacijos_id = ? AND vartotojo_id = ?
+            AND TIMESTAMP(data, pabaigos_laikas) > NOW()
+            AND LOWER(busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')"
+    );
     $stmt->execute([$id, $user['id']]);
-    if ($stmt->rowCount() === 1) bookit_notify_freed_slot($pdo, (int)$slot['kambario_id'], (string)$slot['data'], (string)$slot['pradzios_laikas'], (string)$slot['pabaigos_laikas']);
+    if ($stmt->rowCount() !== 1) {
+        json_error('Rezervacija jau pasibaigė arba buvo atšaukta.', 409);
+    }
+    bookit_notify_freed_slot($pdo, (int)$slot['kambario_id'], (string)$slot['data'], (string)$slot['pradzios_laikas'], (string)$slot['pabaigos_laikas']);
     json_response(['ok' => true, 'message' => 'Rezervacija atšaukta.']);
 }
 
+
+/** Pašalina pasibaigusias ir paties vartotojo jau užimtas laukimo prenumeratas. */
+function reservation_cleanup_user_subscriptions(PDO $pdo, int $userId): void
+{
+    $pdo->prepare(
+        "DELETE FROM pranesimu_prenumeratos
+          WHERE vartotojo_id = ? AND statusas = 'aktyvi'
+            AND TIMESTAMP(data, pabaigos_laikas) <= NOW()"
+    )->execute([$userId]);
+
+    $pdo->prepare(
+        "DELETE p FROM pranesimu_prenumeratos p
+          INNER JOIN rezervacijos r ON r.vartotojo_id = p.vartotojo_id
+            AND r.kambario_id = p.kambario_id AND r.data = p.data
+            AND r.pradzios_laikas < p.pabaigos_laikas
+            AND r.pabaigos_laikas > p.pradzios_laikas
+         WHERE p.vartotojo_id = ? AND p.statusas = 'aktyvi'
+           AND LOWER(r.busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')"
+    )->execute([$userId]);
+}
+
+/** Grąžina aktyvias laukimo prenumeratas su kambario ir laiko informacija. */
+function reservation_user_subscriptions(PDO $pdo, int $userId): array
+{
+    reservation_cleanup_user_subscriptions($pdo, $userId);
+    $stmt = $pdo->prepare(
+        "SELECT p.prenumeratos_id, p.data, p.pradzios_laikas, p.pabaigos_laikas,
+                k.pavadinimas AS kambario_pavadinimas, k.kambario_nr
+           FROM pranesimu_prenumeratos p
+           JOIN kambariai k ON k.kambario_id = p.kambario_id
+          WHERE p.vartotojo_id = ? AND p.statusas = 'aktyvi'
+            AND TIMESTAMP(p.data, p.pabaigos_laikas) > NOW()
+          ORDER BY p.data, p.pradzios_laikas"
+    );
+    $stmt->execute([$userId]);
+    $subscriptions = [];
+    foreach ($stmt as $row) {
+        $subscriptions[] = [
+            'id' => (int) $row['prenumeratos_id'],
+            'data' => $row['data'],
+            'nuo' => substr((string) $row['pradzios_laikas'], 0, 5),
+            'iki' => substr((string) $row['pabaigos_laikas'], 0, 5),
+            'kambarys' => [
+                'pavadinimas' => $row['kambario_pavadinimas'],
+                'nr' => $row['kambario_nr'],
+            ],
+        ];
+    }
+    return $subscriptions;
+}
+
+/** Atskirai grąžina prisijungusio vartotojo laukimo pranešimų prenumeratas. */
+function route_reservations_subscriptions(): never
+{
+    $user = require_login();
+    $subscriptions = reservation_user_subscriptions(getDbConnection(), (int) $user['id']);
+    json_response(['ok' => true, 'prenumeratos' => $subscriptions]);
+}
 
 /** Prisijungusio vartotojo rezervacijos (praeities ir ateities). */
 function route_reservations_mine(): never
@@ -201,43 +285,16 @@ function route_reservations_mine(): never
         ];
     }
 
-    // Remove expired requests and requests for slots the user has since booked.
-    $pdo = getDbConnection();
-    $pdo->prepare("DELETE FROM pranesimu_prenumeratos WHERE vartotojo_id = ? AND statusas = 'aktyvi' AND data < CURDATE()")
-        ->execute([$user['id']]);
-    $pdo->prepare(
-        "DELETE p FROM pranesimu_prenumeratos p
-          INNER JOIN rezervacijos r ON r.vartotojo_id = p.vartotojo_id
-            AND r.kambario_id = p.kambario_id AND r.data = p.data
-            AND r.pradzios_laikas < p.pabaigos_laikas AND r.pabaigos_laikas > p.pradzios_laikas
-         WHERE p.vartotojo_id = ? AND p.statusas = 'aktyvi'
-           AND LOWER(r.busena) NOT IN ('atsaukta', 'atšaukta', 'cancelled', 'canceled')"
-    )->execute([$user['id']]);
+    $subscriptions = reservation_user_subscriptions(getDbConnection(), (int) $user['id']);
 
-    $subStmt = $pdo->prepare(
-        "SELECT p.prenumeratos_id, p.data, p.pradzios_laikas, p.pabaigos_laikas,
-                k.pavadinimas AS kambario_pavadinimas, k.kambario_nr
-           FROM pranesimu_prenumeratos p
-           JOIN kambariai k ON k.kambario_id = p.kambario_id
-          WHERE p.vartotojo_id = ? AND p.statusas = 'aktyvi' AND p.data >= CURDATE()
-          ORDER BY p.data, p.pradzios_laikas"
-    );
-    $subStmt->execute([$user['id']]);
-    $subscriptions = [];
-    foreach ($subStmt as $row) {
-        $subscriptions[] = [
-            'id' => (int) $row['prenumeratos_id'],
-            'data' => $row['data'],
-            'nuo' => substr((string) $row['pradzios_laikas'], 0, 5),
-            'iki' => substr((string) $row['pabaigos_laikas'], 0, 5),
-            'kambarys' => [
-                'pavadinimas' => $row['kambario_pavadinimas'],
-                'nr' => $row['kambario_nr'],
-            ],
-        ];
-    }
-
-    json_response(['ok' => true, 'rezervacijos' => $reservations, 'prenumeratos' => $subscriptions]);
+    json_response([
+        'ok' => true,
+        // Keep both keys for compatibility: the Lithuanian API key and
+        // the English key consumed by MyReservationsPage.jsx.
+        'reservations' => $reservations,
+        'rezervacijos' => $reservations,
+        'prenumeratos' => $subscriptions,
+    ]);
 }
 
 

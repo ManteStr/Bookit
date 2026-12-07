@@ -468,7 +468,7 @@ function route_admin_reservations_list(): never
         ];
     }
 
-    json_response(['ok' => true, 'rezervacijos' => $reservations]);
+    json_response(['ok' => true, 'rezervacijos' => $reservations, 'reservations' => $reservations]);
 }
 
 
