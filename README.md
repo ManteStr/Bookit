@@ -15,7 +15,6 @@ Autorės: Auksė Puzinevskaitė, Mantė Striogaitė.
 | Vietinis serveris | XAMPP (Apache + MySQL) |
 
 ## Reikalinga programinė įranga (Windows)
-
 1. **XAMPP** su PHP 8.1 ar naujesne versija (https://www.apachefriends.org)
 2. **Node.js** 20.19 ar naujesnė versija (https://nodejs.org, LTS)
 3. **Composer** (https://getcomposer.org/download/ – diegimo metu nurodykite PHP kelią `C:\xampp\php\php.exe`)
@@ -40,19 +39,21 @@ XAMPP Control Panel prie **Apache** ir **MySQL** paspauskite `Start`. Abu turi t
 
 Jei `composer install` pasako, kad trūksta `zip` plėtinio: atidarykite `C:\xampp\php\php.ini`, raskite `;extension=zip` ir ištrinkite `;` eilutės pradžioje. Tą patį padarykite su `;extension=openssl`. Išsaugokite failą.
 
-### 4. Sukurkite duomenų bazę
+### 4. Importuokite paruoštą duomenų bazę
+
+Šiame projekto archyve pateiktas **pilnas aktualios duomenų bazės eksportas**:
+
+`database_export/db_bookit.sql`
 
 1. Naršyklėje atidarykite `http://localhost/phpmyadmin`.
-2. Kairėje spauskite **New**, pavadinimą įrašykite `db_bookit`, kodavimą pasirinkite `utf8mb4_general_ci` ir spauskite **Create**.
-3. Pasirinkite `db_bookit`, viršuje spauskite **Import** ir **po vieną, šia tvarka** importuokite failus iš aplanko `database`:
-   1. `db_bookit.sql`
-   2. `02_pakeitimai.sql`
-   3. `03_nuotraukos.sql`
-   4. `04_zemelapiai.sql`
-   5. `05_etikeciu_puses.sql`
-   6. `06_el_pasto.sql`
+2. Pasirinkite **New** ir sukurkite duomenų bazę pavadinimu `db_bookit` (kodavimas `utf8mb4_general_ci`).
+3. Pasirinkite sukurtą `db_bookit` duomenų bazę ir atidarykite **Import**.
+4. Pasirinkite failą `database_export/db_bookit.sql`.
+5. Spauskite **Go** ir palaukite, kol importas bus baigtas.
 
-   Kiekvienam failui: pasirinkite failą → apačioje spauskite **Go**. Tvarka svarbi.
+**Svarbu:** šis eksportas jau turi lenteles, naujausius rezervacijų ir pranešimų prenumeratų laukus bei eksportavimo metu buvusius duomenis. Importavus šį failą, papildomai neimportuokite `database/db_bookit.sql` ir nevykdykite `database/02_pakeitimai.sql`–`database/06_el_pasto.sql` migracijų – jos skirtos senesnės pradinės schemos atnaujinimui, o ne pilnam eksportui.
+
+Aplanke `database/` palikti pradinės schemos ir pakeitimų SQL failai projekto struktūrai bei pakeitimų istorijai. Naujam diegimui naudokite tik `database_export/db_bookit.sql`.
 
 ### 5. Sukonfigūruokite nustatymus
 
