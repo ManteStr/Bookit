@@ -1,9 +1,157 @@
-# BookIt Base Project
+# BookIT – VILNIUS TECH bibliotekų darbo kambarių rezervacijos sistema
 
-## Setup for Developers (XAMPP + GitHub)
+BookIT leidžia VILNIUS TECH studentams ir darbuotojams peržiūrėti bibliotekų darbo kambarius (žemėlapyje, kalendoriuje, sąraše), juos rezervuoti, atšaukti rezervacijas ir gauti pranešimus el. paštu. Bibliotekos darbuotojas (administratorius) valdo kambarius, bibliotekas, vartotojus ir rezervacijas.
 
-1. Clone the repository into your XAMPP web root (e.g., `C:\xampp\htdocs\bookit`).
-2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-3. Import `database/db_bookit.sql` into phpMyAdmin (`http://localhost/phpmyadmin`) to create `db_bookit` and its tables.
-4. Copy `config/config.example.php` to `config/config.php` and fill in your local MySQL credentials (`user` and `pass`). `config/config.php` is gitignored so your credentials stay local.
-5. Open `http://localhost/bookit/public/` in your browser to verify the database connection.
+Autorės: Auksė Puzinevskaitė, Mantė Striogaitė.
+
+## Naudotos technologijos
+
+| Dalis | Technologija |
+|---|---|
+| Naršyklės sąsaja | React 19, Vite, react-router-dom |
+| Serverio dalis (API) | PHP 8.x (PDO, sesijos) |
+| Duomenų bazė | MariaDB / MySQL (`db_bookit`) |
+| Laiškai | PHPMailer per Gmail SMTP |
+| Vietinis serveris | XAMPP (Apache + MySQL) |
+
+## Reikalinga programinė įranga (Windows)
+
+1. **XAMPP** su PHP 8.1 ar naujesne versija (https://www.apachefriends.org)
+2. **Node.js** 20.19 ar naujesnė versija (https://nodejs.org, LTS)
+3. **Composer** (https://getcomposer.org/download/ – diegimo metu nurodykite PHP kelią `C:\xampp\php\php.exe`)
+4. Žiniatinklio naršyklė (Chrome, Edge ar Firefox)
+
+Diegimo metu reikalingas internetas (bibliotekoms parsisiųsti).
+
+## Diegimas žingsniais
+
+Komandos vykdomos **PowerShell** lange.
+
+### 1. Išpakuokite projektą
+
+Projekto aplankas **turi vadintis `bookit`** ir būti čia: `C:\xampp\htdocs\bookit`.
+Jo viduje turi matytis aplankai `api`, `config`, `database`, `frontend`.
+
+### 2. Paleiskite XAMPP
+
+XAMPP Control Panel prie **Apache** ir **MySQL** paspauskite `Start`. Abu turi tapti žali.
+
+### 3. Įjunkite PHP `zip` plėtinį (jei reikės)
+
+Jei `composer install` pasako, kad trūksta `zip` plėtinio: atidarykite `C:\xampp\php\php.ini`, raskite `;extension=zip` ir ištrinkite `;` eilutės pradžioje. Tą patį padarykite su `;extension=openssl`. Išsaugokite failą.
+
+### 4. Sukurkite duomenų bazę
+
+1. Naršyklėje atidarykite `http://localhost/phpmyadmin`.
+2. Kairėje spauskite **New**, pavadinimą įrašykite `db_bookit`, kodavimą pasirinkite `utf8mb4_general_ci` ir spauskite **Create**.
+3. Pasirinkite `db_bookit`, viršuje spauskite **Import** ir **po vieną, šia tvarka** importuokite failus iš aplanko `database`:
+   1. `db_bookit.sql`
+   2. `02_pakeitimai.sql`
+   3. `03_nuotraukos.sql`
+   4. `04_zemelapiai.sql`
+   5. `05_etikeciu_puses.sql`
+   6. `06_el_pasto.sql`
+
+   Kiekvienam failui: pasirinkite failą → apačioje spauskite **Go**. Tvarka svarbi.
+
+### 5. Sukonfigūruokite nustatymus
+
+Aplanke `config` yra failas `config.example.php`. Nukopijuokite jį į `config.php` (jei `config.php` jau yra, tiesiog jį atnaujinkite) ir užpildykite.
+
+**Duomenų bazė** (XAMPP numatytieji nustatymai, paprastai nieko keisti nereikia):
+
+| Nustatymas | Reikšmė |
+|---|---|
+| `host` | `127.0.0.1` |
+| `port` | `3306` |
+| `name` | `db_bookit` |
+| `user` | `root` |
+| `pass` | tuščia |
+
+**El. paštas** (laiškai apie rezervacijas siunčiami per Gmail):
+
+| Nustatymas | Reikšmė |
+|---|---|
+| `enabled` | `true` |
+| `host` | `smtp.gmail.com` |
+| `port` | `587` |
+| `username` | Gmail adresas, iš kurio siunčiami laiškai |
+| `password` | Gmail **programos slaptažodis** (App Password), ne įprastas slaptažodis |
+| `from_email` | tas pats Gmail adresas |
+| `from_name` | `BookIT` |
+| `frontend_url` | `http://localhost:5173` |
+
+Gmail programos slaptažodį galima sukurti taip: Google paskyra → Sauga → įjunkite dviejų žingsnių patvirtinimą → „Programų slaptažodžiai“ → sukurkite naują pavadinimu „BookIT“ → 16 simbolių kodą įrašykite į `password`.
+
+> **Svarbu:** be teisingų el. pašto nustatymų rezervacijos kūrimas gali nepavykti (rodoma „Serverio klaida“), nes sistema bando išsiųsti patvirtinimo laišką.
+
+### 6. Įdiekite PHP bibliotekas
+
+```
+cd C:\xampp\htdocs\bookit
+composer install
+```
+
+Sukuriamas aplankas `vendor` su PHPMailer biblioteka. Jei aplankas `vendor` jau yra, šį žingsnį galima praleisti.
+
+### 7. Įdiekite sąsajos paketus
+
+```
+cd C:\xampp\htdocs\bookit\frontend
+npm install
+```
+
+Gali užtrukti kelias minutes. Įspėjimai (`warn`, `vulnerability`) nėra klaidos, `npm audit fix` leisti nereikia.
+
+### 8. Sukurkite administratorių
+
+Administratorius negali užsiregistruoti pats (viešoje registracijoje kuriami tik paprasti vartotojai), todėl jis kuriamas komandų eilutėje:
+
+```
+cd C:\xampp\htdocs\bookit
+C:\xampp\php\php.exe api\tools\create_admin.php adminas@vilniustech.lt Vardas Pavarde
+```
+
+Programa paprašys slaptažodžio (bent 8 simboliai; rašant simboliai nesimato). El. paštas turi baigtis `@vilniustech.lt` arba `@stud.vilniustech.lt`, kitaip prisijungti nepavyks.
+
+### 9. Paleiskite sistemą
+
+```
+cd C:\xampp\htdocs\bookit\frontend
+npm run dev
+```
+
+Atidarykite naršyklėje **http://localhost:5173/** ir prisijunkite. Langas su `npm run dev` turi likti atviras. Sustabdyti galima `Ctrl + C`.
+
+Serverio dalies patikra: `http://localhost/bookit/api/index.php?r=ping` turi rodyti `"ok": true` ir `"db": true`.
+
+## Naudojimas
+
+- **Studentas:** registruojasi su `@stud.vilniustech.lt` (ar `@vilniustech.lt`) el. paštu, pasirenka biblioteką ir kambarį (žemėlapyje, kalendoriuje arba sąraše), rezervuoja ir patvirtina rezervaciją, gali užsiprenumeruoti pranešimą apie atsilaisvinusį kambarį.
+- **Administratorius:** po prisijungimo antraštėje matoma nuoroda „Administravimas“ (kambariai, bibliotekos, vartotojai, rezervacijos). Daugiau administratorių galima paskirti skiltyje Vartotojai.
+
+Išsamūs aprašai: dokumentuose „Sistemos administratoriaus vadovas“ ir „Vartotojo vadovas“.
+
+## Dažniausios problemos
+
+| Problema | Sprendimas |
+|---|---|
+| `composer` ar `npm` komanda nerasta | Įdiekite programą ir atidarykite **naują** PowerShell langą |
+| `npm run dev` rašo, kad nerastas `package.json` | Komandą reikia leisti aplanke `frontend`, ne šakniniame |
+| Composer: „zip extension missing“ | Įjunkite `extension=zip` faile `php.ini` (3 žingsnis) |
+| Svetainė neatsidaro / API klaida | Patikrinkite, ar XAMPP Apache ir MySQL žali, o aplankas vadinasi `bookit` |
+| Rezervuojant „Serverio klaida“ | Patikrinkite `config/config.php` el. pašto dalį ir `C:\xampp\apache\logs\error.log` |
+| Prisijungiant „Paskyra nerasta“ | Naudokite el. paštą su `@vilniustech.lt` / `@stud.vilniustech.lt` domenu ir įsitikinkite, kad duomenų bazė importuota |
+| Nerodomas žemėlapis ar kambario išdėstymas | Patikrinkite SVG failus `frontend/public/maps/` |
+
+## Projekto struktūra
+
+```
+bookit/
+├── api/          serverio dalis (PHP): maršrutai, bendros funkcijos, laiškai
+├── config/       nustatymai (config.example.php – pavyzdys, config.php – tikri nustatymai)
+├── database/     SQL failai (importuojami numerių tvarka)
+├── frontend/     React sąsaja (Vite); žemėlapiai – frontend/public/maps
+├── vendor/       PHP bibliotekos (sukuriamos komanda composer install)
+└── composer.json PHP priklausomybės (PHPMailer)
+```
